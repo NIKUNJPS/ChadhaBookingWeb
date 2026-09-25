@@ -1,0 +1,73 @@
+# Shree Ganeshdas Gopaldas Chadha Dharamshala — Website
+
+Next.js 16 · TypeScript · no UI framework. Static pages, a small amount of JavaScript, and responsive AVIF/WebP images.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
+```
+
+Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SITE_URL` before deploying. It is used for canonical URLs, the sitemap and Open Graph tags.
+
+---
+
+## Updating official information (no coding knowledge needed)
+
+Anything written in `[SQUARE BRACKETS]` is a placeholder. It shows on the site with a dashed "to be updated" style and is automatically left out of search-engine structured data.
+
+| What | File |
+|---|---|
+| Phone, WhatsApp, email, address, Google Map, check-in time, devotional line | `src/content/site.ts` → `siteSettings` |
+| Announcement bar (gate notice, festivals, special darshan) | `src/content/site.ts` → `announcements` |
+| Nearby landmarks, FAQs | `src/content/site.ts` |
+| Room categories, capacity, tariff, amenities, room numbers | `src/content/rooms.ts` |
+| Mandir introduction, **darshan / aarti timings**, special events, etiquette | `src/content/premises.ts` → `mandir` |
+| Shah Stores timings / phone / categories | `src/content/premises.ts` → `shahStores` |
+| Facilities (switch on Wi-Fi, parking, etc. only once confirmed) | `src/content/premises.ts` → `facilities` (`confirmed: true`) |
+| Gallery photos & categories | `src/content/gallery.ts` |
+| Sanskrit shlokas, religious events (Bhagwat Saptah etc.), event capacity/charges, nearby tirth & day yatras | `src/content/devotional.ts` |
+
+**Mandatory timings:** check-out at 10:00 AM and gate closing at 10:00 PM are set in `siteSettings.timings`. They appear on the booking page, room pages, contact page, homepage, footer and announcement bar. Once `checkIn` is set, it appears everywhere automatically.
+
+**Adding a room category:** copy the Guest Room object in `rooms.ts` and give it a new `slug`. The page `/rooms/<slug>` is generated automatically, and the category also appears on the Rooms page and in the booking form.
+
+## Photographs
+
+The owner's original photos are kept untouched in `assets/photos/`. `npm run images` produces web-ready versions in `src/assets/images/`, including detail crops of the same photos (mandir doors, Shah Stores front, jaali, skylight…). Next.js serves them as responsive AVIF/WebP with blur placeholders. To add photos, put them in `assets/photos`, add a line to `scripts/prepare-images.mjs`, then register them in `src/content/images.ts` and `gallery.ts`.
+
+## Booking system
+
+- `/book` sends a **booking request**. Guests get an instant reference (e.g. `CDS-260925-7K3Q`). **No payment is taken.**
+- Validation is shared between the browser and the server: `src/lib/booking/validation.ts`.
+- Storage goes through `src/lib/booking/store.ts` (`BookingRepository`). By default it writes JSON to `/.data`, which works on a VPS or single server. On serverless hosts (e.g. Vercel), set `BOOKING_WEBHOOK_URL` / `CONTACT_WEBHOOK_URL` or swap in a database that implements the same interface.
+- Online payment can be added later in `src/lib/payments/index.ts` (the `PaymentProvider` interface). Credentials go in environment variables only.
+
+## Booking notifications (98224 19165 · 70577 00566)
+
+Every booking request and enquiry is sent to the numbers in `siteSettings.contact.notifyNumbers`:
+
+1. **Always, with no setup:** after a guest submits, the confirmation screen shows a one-tap **Send on WhatsApp** button. It opens WhatsApp with the full booking details, addressed to 98224 19165 (with an option for 70577 00566).
+2. **Automatic WhatsApp (free):** from *each* of the two phones, send `I allow callmebot to send me messages` on WhatsApp to **+34 644 66 32 62**. You'll receive an API key. Then set in `.env.local` (or your hosting settings):
+   `CALLMEBOT_APIKEYS=919822419165:KEY1,917057700566:KEY2`
+3. **Automatic SMS (optional, paid):** set `FAST2SMS_API_KEY` from fast2sms.com.
+
+Once any key is set, guests see "Your request has been sent to the Dharamshala" on the confirmation screen.
+
+## Admin
+
+`/admin` is protected by HTTP Basic Auth (`ADMIN_USER` / `ADMIN_PASSWORD`) and is disabled when no password is set. Current features:
+
+- **Bookings:** status workflow (Pending → Confirmed → Checked-in → Checked-out / Cancelled) and room assignment
+- **Rooms & availability**, **Guests**, **Messages**
+- **Content overview:** contact details, timings, mandir info, store, announcements, facilities, gallery
+
+All pages read content through `src/lib/cms.ts`. When a full CMS or database backend is added, only that file changes.
+
+## SEO & accessibility
+
+- Per-page metadata and Open Graph tags; `sitemap.xml`, `robots.txt` and a web manifest
+- JSON-LD structured data: Organization, LodgingBusiness/LocalBusiness, HinduTemple, GroceryStore, HotelRoom, FAQPage, BreadcrumbList
+- Skip link, keyboard-navigable menu and lightbox (with focus trap), ARIA labels, `lang="hi"` on Hindi text
+- 52–60px tap targets and a 17px base font
+- `prefers-reduced-motion` is respected (reveals, parallax and particles switch off)

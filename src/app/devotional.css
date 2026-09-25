@@ -1,0 +1,1307 @@
+/* ==========================================================================
+   Devotional components — Mandir hero (पट दर्शन), darshan slideshow, श्लोक,
+   धार्मिक आयोजन, तीर्थ दर्शन
+   ========================================================================== */
+
+[lang="sa"] {
+  font-family: var(--f-deva-serif);
+  letter-spacing: 0;
+}
+
+/* ------------------------- Homepage additions ---------------------------- */
+.hero-locality {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 244, 223, 0.85);
+}
+.hero-locality .hi {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gold-soft);
+}
+.intro-atithi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 18px 0 4px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--gold);
+  background: rgba(255, 250, 242, 0.7);
+  border-radius: 0 12px 12px 0;
+}
+.intro-atithi .hi-display {
+  font-size: 1.35rem;
+  color: var(--maroon);
+}
+.intro-atithi span:last-child {
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+.events-invite-wrap {
+  padding-block: clamp(56px, 7vw, 96px);
+}
+.events-invite {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+  padding: clamp(18px, 3vw, 28px);
+  background: var(--paper);
+  border: 1px solid rgba(201, 164, 92, 0.4);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.events-invite-img {
+  aspect-ratio: 4 / 3;
+  border-radius: calc(var(--radius-lg) - 8px);
+}
+.events-invite-title {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  margin-bottom: 14px;
+}
+.events-invite-title em {
+  color: var(--maroon);
+  font-weight: 600;
+}
+.events-invite-body p {
+  color: var(--ink-soft);
+}
+.events-invite-body .eyebrow {
+  margin-bottom: 12px;
+}
+@media (max-width: 900px) {
+  .events-invite {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------- Mandir hero -------------------------------- */
+.mandir-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: max(700px, min(100svh, 980px));
+  display: flex;
+  align-items: center;
+  color: var(--cream);
+  background: var(--wood-900);
+}
+.mandir-hero-bg {
+  position: absolute;
+  inset: -40px;
+  filter: blur(28px) saturate(1.2);
+  opacity: 0.55;
+  transform: scale(1.1);
+}
+.mandir-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 70% at 72% 50%, rgba(201, 164, 92, 0.18), transparent 70%),
+    linear-gradient(90deg, rgba(30, 16, 10, 0.92) 0%, rgba(30, 16, 10, 0.7) 45%, rgba(30, 16, 10, 0.55) 100%),
+    linear-gradient(180deg, rgba(30, 16, 10, 0.4), transparent 30%, rgba(30, 16, 10, 0.6));
+}
+.mandir-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+  padding-top: calc(var(--header-h) + var(--ann-h) + 32px);
+  padding-bottom: 64px;
+}
+.mandir-hero-content > * {
+  animation: heroRise 1.4s var(--ease-soft) both;
+}
+.mandir-hero-content > *:nth-child(2) {
+  animation-delay: 1.6s;
+}
+.mandir-hero-content > *:nth-child(3) {
+  animation-delay: 1.8s;
+}
+.mandir-hero-content > *:nth-child(n + 4) {
+  animation-delay: 2s;
+}
+.mandir-hero-jai {
+  color: var(--gold-soft);
+  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+  margin: 0 0 10px;
+  letter-spacing: 0.04em;
+}
+.mandir-hero-title {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--cream);
+}
+.mandir-hero-title .hi-display {
+  font-size: clamp(2.6rem, 6vw, 5rem);
+  line-height: 1.25;
+  text-shadow: 0 0 40px rgba(201, 164, 92, 0.25);
+}
+.mandir-hero-en {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+  color: var(--gold-soft);
+}
+.mandir-hero-sub {
+  margin: 18px 0 0;
+  font-size: 1.05rem;
+  color: rgba(255, 244, 223, 0.82);
+}
+.mandir-hero-ctas {
+  margin-top: 30px;
+}
+
+/* The sanctum arch */
+.sanctum {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 440px);
+}
+.sanctum-toran {
+  position: absolute;
+  left: 50%;
+  top: -34px;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+.sanctum-toran .bell-row {
+  gap: 26px;
+}
+.sanctum-frame {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 999px 999px 14px 14px;
+  overflow: hidden;
+  perspective: 1400px;
+  background: #1a0d08;
+  box-shadow: 0 0 0 1px rgba(226, 203, 150, 0.6), 0 0 0 10px rgba(67, 39, 28, 0.9), 0 0 0 11px rgba(201, 164, 92, 0.55),
+    0 40px 90px -20px rgba(0, 0, 0, 0.8), 0 0 120px rgba(201, 164, 92, 0.25);
+}
+.sanctum-img {
+  animation: sanctumReveal 3.2s var(--ease-soft) 0.9s both;
+}
+@keyframes sanctumReveal {
+  from {
+    transform: scale(1.12);
+    filter: brightness(0.55);
+  }
+  to {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+.sanctum-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 40% at 50% 100%, rgba(255, 196, 110, 0.35), transparent 70%);
+  mix-blend-mode: screen;
+  animation: diyaGlow 4.5s ease-in-out 3s infinite alternate;
+  pointer-events: none;
+}
+@keyframes diyaGlow {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.sanctum-doors {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.sanctum-door {
+  position: relative;
+  display: block;
+  background-color: #5a3322;
+  background-image: var(--jaali-gold), linear-gradient(90deg, #4a2a1c, #6b3f2a 50%, #4a2a1c);
+  background-size: 40px 40px, 100% 100%;
+  box-shadow: inset 0 0 0 10px rgba(42, 23, 16, 0.55), inset 0 0 0 11px rgba(201, 164, 92, 0.6),
+    inset 0 0 0 26px rgba(107, 63, 42, 0.35), inset 0 0 0 27px rgba(201, 164, 92, 0.35);
+  backface-visibility: hidden;
+  animation-duration: 2.6s;
+  animation-timing-function: cubic-bezier(0.55, 0.05, 0.25, 1);
+  animation-delay: 0.7s;
+  animation-fill-mode: both;
+}
+.sanctum-door::after {
+  /* door ring */
+  content: "";
+  position: absolute;
+  top: 55%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 8px rgba(201, 164, 92, 0.6);
+}
+.sanctum-door.is-left {
+  transform-origin: left center;
+  animation-name: doorLeft;
+}
+.sanctum-door.is-left::after {
+  right: 14px;
+}
+.sanctum-door.is-right {
+  transform-origin: right center;
+  animation-name: doorRight;
+}
+.sanctum-door.is-right::after {
+  left: 14px;
+}
+@keyframes doorLeft {
+  from {
+    transform: rotateY(0);
+  }
+  to {
+    transform: rotateY(-108deg);
+    opacity: 0;
+  }
+}
+@keyframes doorRight {
+  from {
+    transform: rotateY(0);
+  }
+  to {
+    transform: rotateY(108deg);
+    opacity: 0;
+  }
+}
+.sanctum-step {
+  height: 16px;
+  margin: 0 -18px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #3b2218, #22120b);
+  box-shadow: 0 1px 0 rgba(201, 164, 92, 0.5) inset, 0 20px 40px -10px rgba(0, 0, 0, 0.7);
+}
+@media (max-width: 900px) {
+  .mandir-hero {
+    align-items: flex-start;
+  }
+  .mandir-hero-grid {
+    grid-template-columns: 1fr;
+    padding-top: calc(var(--header-h) + var(--ann-h) + 56px);
+  }
+  .sanctum {
+    order: -1;
+    width: min(78%, 360px);
+  }
+  .mandir-hero-content {
+    text-align: center;
+  }
+  .mandir-hero-content .eyebrow,
+  .mandir-hero-content .breadcrumbs ol,
+  .mandir-hero-ctas {
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sanctum-doors {
+    display: none;
+  }
+}
+
+/* ------------------------------- श्लोक ---------------------------------- */
+.shloka {
+  position: relative;
+  margin: 48px auto 0;
+  max-width: 760px;
+  padding: 40px clamp(20px, 5vw, 56px) 32px;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(255, 250, 242, 0.92), rgba(255, 244, 223, 0.92));
+  border: 1px solid rgba(201, 164, 92, 0.5);
+  box-shadow: var(--shadow-md);
+}
+.shloka::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(201, 164, 92, 0.3);
+  border-radius: calc(var(--radius-lg) - 6px);
+  pointer-events: none;
+}
+.shloka-lotus {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--gold);
+  background: var(--paper);
+  padding: 0 10px;
+  box-sizing: content-box;
+}
+.shloka-text {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--f-deva-serif);
+  font-weight: 600;
+  font-size: clamp(1.2rem, 2.3vw, 1.6rem);
+  line-height: 1.6;
+  color: var(--maroon);
+}
+.shloka figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+.shloka-source {
+  font-family: var(--f-deva);
+  font-size: 14px;
+  color: var(--coffee);
+  letter-spacing: 0.02em;
+}
+.shloka-meaning-hi {
+  font-family: var(--f-deva);
+  font-size: 15.5px;
+  color: var(--ink-soft);
+  line-height: 1.7;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(201, 164, 92, 0.5);
+}
+.shloka-meaning-en {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+.shloka-dark {
+  background: rgba(255, 244, 223, 0.04);
+  border-color: rgba(201, 164, 92, 0.45);
+  box-shadow: 0 0 80px rgba(201, 164, 92, 0.1);
+}
+.shloka-dark .shloka-lotus {
+  background: none;
+}
+.shloka-dark .shloka-text {
+  color: var(--gold-soft);
+}
+.shloka-dark .shloka-source {
+  color: var(--gold);
+}
+.shloka-dark .shloka-meaning-hi,
+.shloka-dark .shloka-meaning-en {
+  color: rgba(255, 244, 223, 0.82);
+}
+.shloka-inline {
+  margin-top: 0;
+  max-width: 680px;
+}
+
+/* ----------------------------- Darshan slideshow ------------------------ */
+.mandir-darshan {
+  overflow: hidden;
+}
+.mandir-darshan-inner {
+  position: relative;
+  z-index: 1;
+}
+.darshan {
+  max-width: 1060px;
+  margin: 0 auto;
+}
+.darshan-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #140a06;
+  box-shadow: 0 0 0 1px rgba(201, 164, 92, 0.5), 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 0 100px rgba(201, 164, 92, 0.15);
+}
+.darshan-slide {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.6s var(--ease-soft), visibility 0s linear 1.6s;
+}
+.darshan-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.6s var(--ease-soft), visibility 0s;
+  z-index: 1;
+}
+.darshan-bg {
+  filter: blur(30px) brightness(0.55) saturate(1.2);
+  transform: scale(1.2);
+}
+.darshan-img {
+  transform: scale(1.06);
+  transition: transform 7.5s linear;
+}
+.darshan-slide.is-active .darshan-img {
+  transform: scale(1);
+}
+.darshan-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(10, 5, 3, 0.55) 100%),
+    linear-gradient(180deg, transparent 65%, rgba(10, 5, 3, 0.75) 100%);
+}
+.darshan-caption {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  text-align: center;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.darshan-caption .hi-display {
+  font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+  color: var(--cream);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+  animation: captionIn 1.2s var(--ease-soft) both;
+}
+.darshan-caption-en {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+@keyframes captionIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.darshan-progress {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 244, 223, 0.12);
+}
+.darshan-progress span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-soft));
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.darshan-progress span.is-running {
+  animation: progress linear both;
+}
+@keyframes progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+.darshan-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.darshan-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 164, 92, 0.5);
+  background: rgba(255, 244, 223, 0.05);
+  color: var(--gold-soft);
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+}
+.darshan-btn:hover {
+  background: var(--gold);
+  color: var(--wood-900);
+}
+.darshan-thumbs {
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.darshan-thumbs::-webkit-scrollbar {
+  display: none;
+}
+.darshan-thumbs button {
+  position: relative;
+  display: block;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border-radius: 999px 999px 8px 8px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.4s, border-color 0.4s, transform 0.4s var(--ease);
+}
+.darshan-thumbs button:hover {
+  opacity: 0.9;
+}
+.darshan-thumbs button[aria-current="true"] {
+  opacity: 1;
+  border-color: var(--gold);
+  transform: translateY(-3px);
+}
+@media (max-width: 700px) {
+  .darshan-stage {
+    aspect-ratio: 4 / 5;
+  }
+  .darshan-thumbs button {
+    width: 46px;
+    height: 46px;
+  }
+  .darshan-controls {
+    flex-wrap: wrap;
+  }
+  .darshan-thumbs {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* -------------------------------- Utsav ---------------------------------- */
+.utsav-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 18px;
+}
+.utsav-grid figure {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  box-shadow: var(--shadow-lg);
+}
+.utsav-b {
+  align-self: end;
+}
+.utsav-grid figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 40px 20px 16px;
+  background: linear-gradient(180deg, transparent, rgba(20, 10, 6, 0.8));
+  color: var(--cream);
+  font-size: 15px;
+}
+.utsav-grid figcaption .hi {
+  display: block;
+  color: var(--gold-soft);
+  font-size: 17px;
+}
+@media (max-width: 800px) {
+  .utsav-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------- Sacred gatherings -------------------------- */
+.events-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.event-card {
+  position: relative;
+  padding: 26px 22px 24px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease), border-color 0.5s;
+}
+.event-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--maroon), var(--gold));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease);
+}
+.event-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(201, 164, 92, 0.5);
+}
+.event-card:hover::before {
+  transform: scaleX(1);
+}
+.event-num {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: 1.5rem;
+  color: rgba(201, 164, 92, 0.7);
+}
+.event-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 58px;
+  border-radius: 999px 999px 10px 10px;
+  background: var(--peach-50);
+  color: var(--maroon);
+  border: 1px solid rgba(201, 164, 92, 0.4);
+  margin-bottom: 14px;
+}
+.event-hi {
+  font-size: 1.25rem;
+  color: var(--wood);
+  line-height: 1.4;
+}
+.event-title {
+  margin: 2px 0 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--maroon);
+}
+.event-desc {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+@media (max-width: 1100px) {
+  .events-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .events-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.events-verse {
+  overflow: hidden;
+  padding-block: clamp(64px, 8vw, 110px);
+}
+.events-verse .shloka {
+  margin-top: 0;
+}
+.events-collage {
+  position: relative;
+  padding: 0 0 60px 0;
+}
+.events-collage-a {
+  width: 72%;
+  aspect-ratio: 3 / 4;
+  box-shadow: var(--shadow-lg);
+}
+.events-collage-b {
+  position: absolute !important;
+  right: 0;
+  bottom: 0;
+  width: 52%;
+  aspect-ratio: 4 / 3;
+  border: 6px solid var(--paper);
+  box-shadow: var(--shadow-lg);
+}
+.why-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 18px;
+}
+.why-list li {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.why-list .feature-icon {
+  margin: 0;
+  flex: none;
+  width: 50px;
+  height: 56px;
+}
+.why-list strong {
+  display: block;
+  font-family: var(--f-display);
+  font-size: 1.35rem;
+  color: var(--wood);
+  line-height: 1.25;
+}
+.why-list p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 15.5px;
+}
+
+/* ------------------------------ तीर्थ दर्शन ------------------------------ */
+.tirth-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.tirth-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 22px 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px 999px var(--radius) var(--radius);
+  text-align: center;
+  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease), border-color 0.5s;
+}
+.tirth-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(201, 164, 92, 0.55);
+}
+.tirth-arch {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin: 8px auto 14px;
+  border-radius: 50%;
+  background: var(--maroon);
+  color: var(--gold-soft);
+  box-shadow: 0 0 0 5px var(--peach-50), 0 0 0 6px rgba(201, 164, 92, 0.5);
+}
+.tirth-hi {
+  font-size: 1.3rem;
+  color: var(--wood);
+  line-height: 1.35;
+}
+.tirth-name {
+  margin: 2px 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--maroon);
+}
+.tirth-desc {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  flex: 1;
+}
+.tirth-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.tirth-distance {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--coffee);
+  white-space: nowrap;
+}
+.tirth-map {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--wood);
+  transition: background 0.3s, color 0.3s;
+}
+.tirth-map:hover {
+  background: var(--wood);
+  color: var(--cream);
+}
+@media (max-width: 1100px) {
+  .tirth-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .tirth-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.yatra-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto;
+  max-width: 980px;
+  display: grid;
+  gap: 12px;
+}
+.yatra-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--radius);
+}
+.yatra-name {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: var(--wood);
+  line-height: 1.25;
+}
+.yatra-name .hi {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--maroon);
+  margin-left: 6px;
+}
+.yatra-desc {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+.yatra-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex: none;
+}
+@media (max-width: 600px) {
+  .yatra-list li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .yatra-meta {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+.small-note {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  margin-top: 22px;
+}
+.panchavati-img {
+  aspect-ratio: 4 / 4.2;
+  box-shadow: var(--shadow-lg);
+}
+
+/* ------------------------------- Map label ------------------------------- */
+.map-label {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(255, 250, 242, 0.97);
+  border: 1px solid rgba(201, 164, 92, 0.5);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+}
+.map-label > div {
+  flex: 1;
+  min-width: 0;
+}
+.map-label-pin {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 46px;
+  flex: none;
+  border-radius: 999px 999px 8px 8px;
+  background: var(--maroon);
+  color: var(--gold-soft);
+}
+.map-label-name {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--wood);
+  line-height: 1.1;
+}
+.map-label-sub {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.plus-code {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.contact-list div a + a,
+.contact-cards div a + a {
+  margin-top: 2px;
+}
+
+/* ------------------------ Booking → WhatsApp hand-off -------------------- */
+.wa-handoff {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0 auto 26px;
+  padding: 20px;
+  max-width: 560px;
+  border-radius: var(--radius);
+  background: #eef6ef;
+  border: 1px solid #b9d8bf;
+}
+.wa-handoff-status {
+  display: block;
+  text-align: center;
+  margin: 0;
+  font-size: 15.5px;
+  color: #1f5132;
+}
+.btn-whatsapp {
+  --btn-bg: #1f8f4e;
+  --btn-bd: #1f8f4e;
+  --btn-fg: #fff;
+  width: 100%;
+  letter-spacing: 0.06em;
+}
+.btn-whatsapp:hover {
+  --btn-bg: #17733e;
+}
+.wa-alt {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #1f5132;
+}
+.footer-phones {
+  display: flex;
+  flex-direction: column;
+}
+.wa-handoff-status svg {
+  display: inline;
+  vertical-align: -3px;
+  margin-right: 6px;
+}
+.wa-to {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1f5132;
+}
+
+/* ------------------------------ दान व सेवा ------------------------------- */
+.daan {
+  overflow: hidden;
+}
+.daan-inner {
+  position: relative;
+  z-index: 1;
+}
+.daan .section-lead,
+.daan .section-lead p {
+  color: rgba(255, 244, 223, 0.85);
+}
+.daan-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.daan-card {
+  padding: 26px 22px;
+  border-radius: 999px 999px var(--radius) var(--radius);
+  background: rgba(255, 244, 223, 0.05);
+  border: 1px solid rgba(201, 164, 92, 0.4);
+  text-align: center;
+  transition: transform 0.5s var(--ease), background 0.5s, border-color 0.5s;
+}
+.daan-card:hover {
+  transform: translateY(-5px);
+  background: rgba(255, 244, 223, 0.09);
+  border-color: var(--gold);
+}
+.daan-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 10px auto 16px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--wood-900);
+  box-shadow: 0 0 0 6px rgba(201, 164, 92, 0.15);
+}
+.daan-card h3 {
+  font-size: 1.25rem;
+  color: var(--cream);
+  line-height: 1.4;
+}
+.daan-title {
+  margin: 4px 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+.daan-desc {
+  margin: 0;
+  font-size: 15px;
+  color: rgba(255, 244, 223, 0.8) !important;
+  line-height: 1.6;
+}
+.daan-how {
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+  margin-top: clamp(56px, 7vw, 88px);
+}
+.daan-how-media {
+  aspect-ratio: 3 / 3.6;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(201, 164, 92, 0.5);
+}
+.daan-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  display: grid;
+  gap: 16px;
+}
+.daan-steps li {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.daan-step-num {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  color: var(--gold-soft);
+  font-family: var(--f-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.daan-steps strong {
+  display: block;
+  font-family: var(--f-display);
+  font-size: 1.35rem;
+  color: var(--cream);
+}
+.daan-steps p {
+  margin: 2px 0 0;
+  font-size: 15.5px;
+}
+.daan-note {
+  font-size: 14.5px;
+  color: var(--gold-soft) !important;
+}
+@media (max-width: 1000px) {
+  .daan-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 800px) {
+  .daan-how {
+    grid-template-columns: 1fr;
+  }
+  .daan-how-media {
+    max-width: 320px;
+    margin-inline: auto;
+    width: 100%;
+  }
+}
+@media (max-width: 520px) {
+  .daan-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------------------------- Developer credit (footer) ------------------- */
+.footer-credit {
+  font-size: 14px;
+  color: rgba(255, 244, 223, 0.65);
+  text-decoration: none;
+}
+.footer-credit strong {
+  color: var(--gold-soft);
+  font-weight: 700;
+}
+.footer-credit:hover strong {
+  text-decoration: underline;
+}
+
+/* ------------------------ मोरपंख page transition ------------------------- */
+/* A group of real peacock feathers rises from the bottom of the screen to the top. */
+.peacock-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  overflow: hidden;
+}
+.pt-wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(255, 244, 223, 0.7) 0%, rgba(232, 182, 163, 0.35) 45%, rgba(255, 244, 223, 0) 100%);
+  opacity: 0;
+  animation: ptWash 1.8s var(--ease-soft) forwards;
+}
+@keyframes ptWash {
+  0% {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-60%);
+  }
+}
+.pt-feather {
+  position: absolute;
+  left: var(--x);
+  bottom: 0;
+  width: var(--h);
+  height: var(--h);
+  opacity: 0;
+  transform: translate(-50%, calc(var(--h) + 6vh));
+  animation: ptRise var(--t) cubic-bezier(0.38, 0.06, 0.28, 1) var(--d) forwards;
+  will-change: transform, opacity;
+}
+.pt-feather img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  /* the photo's quill points down-left; turn it so the eye faces upward */
+  transform: rotate(calc(-45deg + var(--r)));
+  filter: drop-shadow(0 6px 16px rgba(20, 60, 40, 0.25)) drop-shadow(0 0 22px rgba(226, 190, 110, 0.35));
+  animation: ptSway calc(var(--t) * 0.55) ease-in-out var(--d) infinite alternate;
+}
+@keyframes ptRise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, calc(var(--h) + 6vh));
+  }
+  12% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -106vh);
+  }
+}
+@keyframes ptSway {
+  from {
+    transform: rotate(calc(-45deg + var(--r) - 5deg)) translateX(-1.5vh);
+  }
+  to {
+    transform: rotate(calc(-45deg + var(--r) + 5deg)) translateX(1.5vh);
+  }
+}
+.pt-sparkles span {
+  position: absolute;
+  left: calc(8% + var(--i) * 12%);
+  bottom: -10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6d8, rgba(226, 203, 150, 0.9) 40%, transparent 70%);
+  box-shadow: 0 0 12px 3px rgba(226, 190, 110, 0.55);
+  opacity: 0;
+  animation: ptSpark 1.5s ease-out forwards;
+  animation-delay: calc(0.1s + var(--i) * 0.06s);
+}
+@keyframes ptSpark {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-85vh) scale(1.1);
+  }
+}
+@media (max-width: 700px) {
+  .pt-desktop-only {
+    display: none;
+  }
+  .pt-feather {
+    width: calc(var(--h) * 0.8);
+    height: calc(var(--h) * 0.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peacock-transition {
+    display: none;
+  }
+}
