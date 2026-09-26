@@ -44,6 +44,9 @@ const jobs = [
   ["shrine-garlands", "shrine-garlands.jpeg"],
   ["mandir-utsav", "mandir-utsav.jpeg"],
   ["courtyard-utsav", "courtyard-utsav.jpeg"],
+  // Bunk-bed room with lockers
+  ["bunk-beds", "bunk-beds.png"],
+  ["bunk-lockers", "bunk-beds.png", { left: 0, top: 760, width: 1086, height: 560 }],
 ];
 
 for (const [name, file, crop] of jobs) {

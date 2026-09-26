@@ -92,6 +92,16 @@ export default async function BookPage() {
                 <Icon name="shield" size={18} /> No online payment is collected.
               </p>
               <p className="steps-note">
+                <Icon name="info" size={18} />
+                <span>
+                  <strong>Two national ID proofs</strong> are required for each guest at check-in.
+                </span>
+              </p>
+              <p className="steps-note">
+                <Icon name="calendar" size={18} />
+                <span>To cancel, please call the official number with your booking reference.</span>
+              </p>
+              <p className="steps-note">
                 <Icon name="phone" size={18} />
                 <span>
                   Prefer to call? <a href={telHref(settings.contact.phone)}>{settings.contact.phone}</a> /{" "}

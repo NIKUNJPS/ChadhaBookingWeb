@@ -4,7 +4,7 @@
  */
 import type { BookingRequestInput } from "@/types";
 
-export const BOOKING_LIMITS = { maxGuests: 60, maxRooms: 11, maxNights: 30, maxAdvanceDays: 365 } as const;
+export const BOOKING_LIMITS = { maxGuests: 60, maxRooms: 30, maxNights: 30, maxAdvanceDays: 365 } as const;
 
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;
 
@@ -72,7 +72,7 @@ export function validateBooking(
   else if (data.guests > BOOKING_LIMITS.maxGuests) errors.guests = "For large groups, please contact us directly.";
 
   if (!Number.isInteger(data.rooms) || data.rooms < 1) errors.rooms = "Please enter the number of rooms.";
-  else if (data.rooms > BOOKING_LIMITS.maxRooms) errors.rooms = `The Dharamshala has ${BOOKING_LIMITS.maxRooms} rooms.`;
+  else if (data.rooms > BOOKING_LIMITS.maxRooms) errors.rooms = "For large groups, please contact us directly.";
   else if (!errors.guests && data.rooms > data.guests) errors.rooms = "Number of rooms cannot exceed number of guests.";
 
   if (data.fullName.length < 2) errors.fullName = "Please enter your full name.";

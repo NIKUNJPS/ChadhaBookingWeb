@@ -203,7 +203,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                         <strong>{r.name.en}</strong>
                         <small>/rooms/{r.slug}</small>
                       </td>
-                      <td>{r.count}</td>
+                      <td>{r.count ?? "—"}</td>
                       <td><Value v={r.capacity} /></td>
                       <td>{r.images.length}</td>
                       <td>{r.amenities.map((a) => a.label).join(", ")}</td>

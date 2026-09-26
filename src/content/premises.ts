@@ -111,6 +111,7 @@ export const shahStores: StoreInfo = {
  */
 export const facilities: Facility[] = [
   { key: "rooms", title: "11 Guest Rooms", hi: "11 अतिथि कक्ष", description: "Clean, simple rooms — each comfortable for a whole family.", icon: "bed", confirmed: true },
+  { key: "bunk", title: "Bunk Beds with Lockers", hi: "लॉकर सहित बंक बेड", description: "Individual beds with a personal locker — ideal for pilgrims and groups.", icon: "shield", confirmed: true },
   { key: "mandir", title: "Shree Gopal Krishna Mandir", hi: "श्री गोपाल कृष्ण मंदिर", description: "A mandir within the premises for darshan and prayer.", icon: "temple", confirmed: true },
   { key: "store", title: "Shah Stores", hi: "शाह स्टोअर्स", description: "Groceries, dry fruits, general items — and daan orders.", icon: "store", confirmed: true },
   { key: "architecture", title: "Traditional Architecture", hi: "पारंपरिक वास्तुकला", description: "Wooden beams, carved jaali and heritage detailing.", icon: "arch", confirmed: true },

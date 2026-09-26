@@ -128,6 +128,18 @@ export const faqs: FaqItem[] = [
     a: "Yes. Shah Stores takes orders for daan — ration for the poor and needy, sidha for Brahmins and Pandits, and orders for special occasions — with items and quantity as per your wish.",
   },
   {
+    q: "Do you have bunk beds?",
+    a: "Yes. Along with our family rooms, we offer bunk beds with a personal locker at every bed — ideal for pilgrims, groups and solo travellers.",
+  },
+  {
+    q: "How do I cancel a booking?",
+    a: "To cancel a booking, please call the Dharamshala on +91 98224 19165 or +91 70577 00566 and share your booking reference number.",
+  },
+  {
+    q: "What ID proof is required?",
+    a: "Two national (government-issued) ID proofs are required for every guest at check-in — for example Aadhaar Card, PAN Card, Voter ID, Passport or Driving Licence.",
+  },
+  {
     q: "Do I need to pay online?",
     a: "No online payment is collected on this website. Your request is confirmed directly by the Dharamshala.",
   },

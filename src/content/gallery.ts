@@ -20,6 +20,7 @@ export const gallery: GalleryItem[] = [
   { id: "murti-flute", title: "Venu-dhari Gopal — the Lord with his flute", categories: ["mandir"], ...images.murtiFlute },
   { id: "mandir-utsav", title: "The mandir dressed for utsav", categories: ["mandir", "courtyard"], ...images.mandirUtsav },
   { id: "guest-room", title: "Guest room", categories: ["rooms"], ...images.guestRoom },
+  { id: "bunk-beds", title: "Bunk beds with lockers", categories: ["rooms"], ...images.bunkBeds },
   { id: "passage", title: "Guest passage", categories: ["passages", "architecture"], ...images.passage },
   { id: "mandir-door", title: "Carved mandir doors — Shri Krishna & peacock", categories: ["mandir", "architecture"], ...images.mandirEntranceDoor },
   { id: "balcony", title: "Balcony with carved jaali", categories: ["balconies", "architecture"], ...images.balcony },

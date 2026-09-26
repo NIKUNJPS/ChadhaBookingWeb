@@ -276,7 +276,7 @@ export default async function HomePage() {
                 11 Rooms. <em>A Simple, Peaceful Stay.</em>
               </>
             }
-            lead={<p>Clean bedding, airy rooms and warm wooden architecture — everything a family needs for a restful stay, close to the mandir.</p>}
+            lead={<p>Family rooms with attached bathrooms, and bunk beds with personal lockers for pilgrims and groups — clean, simple and close to the mandir.</p>}
           />
           {rooms.map((room) => (
             <RoomCard key={room.slug} room={room} />

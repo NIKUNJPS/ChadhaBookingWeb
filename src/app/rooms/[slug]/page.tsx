@@ -126,11 +126,19 @@ export default async function RoomDetailPage({ params }: { params: Promise<{ slu
                     <Value v={room.bathroom} />
                   </dd>
                 </div>
+                {room.count ? (
+                  <div>
+                    <dt>
+                      <Icon name="bed" size={20} /> Rooms of this type
+                    </dt>
+                    <dd>{room.count}</dd>
+                  </div>
+                ) : null}
                 <div>
                   <dt>
-                    <Icon name="bed" size={20} /> Rooms of this type
+                    <Icon name="shield" size={20} /> ID proof
                   </dt>
-                  <dd>{room.count}</dd>
+                  <dd>Two national ID proofs required at check-in</dd>
                 </div>
                 <div>
                   <dt>

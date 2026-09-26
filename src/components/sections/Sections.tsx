@@ -17,7 +17,7 @@ export function RoomCard({ room, headingLevel = "h3" }: { room: RoomType; headin
         <Link href={`/rooms/${room.slug}`} className="img-frame img-zoom room-card-main" aria-label={`View ${room.name.en} details`}>
           <Image src={main.src} alt={main.alt} fill sizes="(max-width: 900px) 100vw, 55vw" placeholder="blur" style={{ objectFit: "cover" }} />
           <span className="room-card-badge">
-            {room.count} Rooms <span lang="hi" className="hi">• {room.count} कमरे</span>
+            {room.badge.en} <span lang="hi" className="hi">• {room.badge.hi}</span>
           </span>
         </Link>
         <div className="room-card-thumbs">

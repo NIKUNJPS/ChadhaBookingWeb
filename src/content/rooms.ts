@@ -21,6 +21,11 @@ export const amenities = {
   bathroom: { key: "bathroom", label: "Attached bathroom", hi: "संलग्न स्नानघर", icon: "bath" },
   peaceful: { key: "peaceful", label: "Peaceful environment", hi: "शांत वातावरण", icon: "leaf" },
   family: { key: "family", label: "Stay for the whole family", hi: "पूरे परिवार के लिए", icon: "family" },
+  bunk: { key: "bunk", label: "Steel bunk beds", hi: "बंक बेड", icon: "bed" },
+  locker: { key: "locker", label: "Personal locker with lock", hi: "निजी लॉकर", icon: "shield" },
+  readingLight: { key: "readingLight", label: "Reading light & switch point at each bed", hi: "प्रत्येक बेड पर लाइट", icon: "lamp" },
+  groups: { key: "groups", label: "Ideal for pilgrims & groups", hi: "यात्रियों व समूहों हेतु", icon: "users" },
+  cleanBath: { key: "cleanBath", label: "Clean bathroom facilities", hi: "स्वच्छ स्नानघर सुविधा", icon: "bath" },
 } satisfies Record<string, Amenity>;
 
 export const roomTypes: RoomType[] = [
@@ -56,6 +61,35 @@ export const roomTypes: RoomType[] = [
     capacity: "Whole family",
     bathroom: "Attached bathroom in every room",
     count: 11,
+    badge: { en: "11 Rooms", hi: "11 कमरे" },
+    bookable: true,
+  },
+  {
+    slug: "bunk-beds",
+    name: { en: "Bunk Beds with Lockers", hi: "लॉकर सहित बंक बेड" },
+    summary:
+      "Comfortable steel bunk beds with fresh white bedding, a personal locker, and a reading light at every bed — a clean, secure and economical stay for pilgrims, groups and solo travellers.",
+    description: [
+      "Alongside our family rooms, the Dharamshala offers bunk beds with lockers — ideal for yatris, pilgrim groups and individual travellers visiting Ramkund and Panchavati.",
+      "Each bed has clean white bedding, a pillow and blanket, its own reading light and switch point, and a personal locker with a lock beneath the bed to keep your belongings safe.",
+      "The room shares the same traditional character as the rest of the Dharamshala — a high wooden-beamed ceiling, ceiling fans, marble-finish flooring and seating — all within the premises of Shree Gopal Krishna Mandir.",
+    ],
+    images: [images.bunkBeds, images.bunkLockers, images.passage, images.courtyardMandir],
+    amenities: [
+      amenities.bunk,
+      amenities.locker,
+      amenities.readingLight,
+      amenities.bedding,
+      amenities.groups,
+      amenities.fan,
+      amenities.seating,
+      amenities.cleanBath,
+      amenities.architecture,
+      amenities.peaceful,
+    ],
+    capacity: "Individual beds — for pilgrims, groups & solo travellers",
+    bathroom: "Clean bathroom facilities",
+    badge: { en: "Bunk beds · Lockers", hi: "बंक बेड · लॉकर" },
     bookable: true,
   },
 ];

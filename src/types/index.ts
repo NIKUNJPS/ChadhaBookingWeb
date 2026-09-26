@@ -93,8 +93,10 @@ export interface RoomType {
   /** Placeholder string until confirmed by the owner. */
   capacity: string;
   bathroom: string;
-  /** Number of rooms of this type. */
-  count: number;
+  /** Number of rooms of this type (omit when not a room count, e.g. bunk beds). */
+  count?: number;
+  /** Short label on the room card photo, e.g. "11 Rooms". */
+  badge: Bilingual;
   bookable: boolean;
 }
 

@@ -9,7 +9,7 @@ import { BookingCta, RoomCard } from "@/components/sections/Sections";
 export const metadata: Metadata = pageMetadata({
   title: "Rooms",
   description:
-    "11 clean, peaceful family rooms with attached bathrooms at Shree Ganeshdas Gopaldas Chadha Dharamshala, Nashik — steel beds, fresh bedding, ceiling fans and traditional wooden architecture. Check-out 10:00 AM.",
+    "11 clean, peaceful family rooms with attached bathrooms, plus bunk beds with lockers, at Shree Ganeshdas Gopaldas Chadha Dharamshala, Ramkund, Panchavati, Nashik. Check-out 10:00 AM.",
   path: "/rooms",
   image: images.guestRoom,
 });
@@ -24,7 +24,7 @@ export default async function RoomsPage() {
         eyebrow="Our Rooms"
         eyebrowHi="हमारे कमरे"
         title="11 Rooms. A Simple, Peaceful Stay."
-        subtitle="Clean bedding, airy rooms and warm wooden architecture — within the same premises as Shree Gopal Krishna Mandir."
+        subtitle="Family rooms and bunk beds with lockers — clean bedding and warm wooden architecture, within the same premises as Shree Gopal Krishna Mandir."
         crumbs={[{ name: "Rooms", path: "/rooms" }]}
       />
 
@@ -35,7 +35,7 @@ export default async function RoomsPage() {
             hi="कक्ष श्रेणियाँ"
             id="room-types"
             title={<>Choose your <em>room</em></>}
-            lead={<p>All {settings.totalRooms} rooms are currently offered as Guest Rooms. Send a booking request and the Dharamshala will confirm availability.</p>}
+            lead={<p>Choose one of our {settings.totalRooms} family rooms, or a bunk bed with a personal locker. Send a booking request and the Dharamshala will confirm availability.</p>}
           />
           <div className="room-list">
             {rooms.map((room) => (

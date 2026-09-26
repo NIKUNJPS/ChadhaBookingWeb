@@ -28,6 +28,8 @@ import murtiMukh from "@/assets/images/murti-mukh.jpg";
 import shrineGarlands from "@/assets/images/shrine-garlands.jpg";
 import mandirUtsav from "@/assets/images/mandir-utsav.jpg";
 import courtyardUtsav from "@/assets/images/courtyard-utsav.jpg";
+import bunkBeds from "@/assets/images/bunk-beds.jpg";
+import bunkLockers from "@/assets/images/bunk-lockers.jpg";
 
 export const images = {
   frontFacade: {
@@ -122,6 +124,15 @@ export const images = {
   courtyardUtsav: {
     src: courtyardUtsav,
     alt: "Devotees gathered in the festively lit courtyard leading to the mandir",
+  },
+  // ── Bunk beds with lockers ──
+  bunkBeds: {
+    src: bunkBeds,
+    alt: "Bunk-bed room with steel bunk beds, fresh white bedding, reading lights, personal lockers beneath each bed and a wooden-beamed ceiling",
+  },
+  bunkLockers: {
+    src: bunkLockers,
+    alt: "Personal lockers with digital locks beneath the bunk beds",
   },
 } satisfies Record<string, SiteImage>;
 

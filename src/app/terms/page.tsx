@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getSiteSettings } from "@/lib/cms";
 import { pageMetadata } from "@/lib/seo";
+import { telHref } from "@/lib/placeholders";
 import { Breadcrumbs, Eyebrow, Value } from "@/components/ui/Primitives";
 import { OrnamentDivider } from "@/components/ui/Motifs";
 
@@ -53,10 +54,18 @@ export default async function TermsPage() {
         <h2>Cancellation &amp; identification</h2>
         <ul>
           <li>
-            Cancellation: <Value v="[Add official cancellation policy]" />
+            <strong>Cancellation:</strong> To cancel a booking, please call the Dharamshala on the official number{" "}
+            <a href={telHref(s.contact.phone)}>{s.contact.phone}</a>
+            {s.contact.altPhone ? (
+              <>
+                {" "}
+                or <a href={telHref(s.contact.altPhone)}>{s.contact.altPhone}</a>
+              </>
+            ) : null}{" "}
+            and share your booking reference number.
           </li>
           <li>
-            Identification documents: <Value v="[Add official ID policy]" />
+            <strong>Identification:</strong> Two national (government-issued) ID proofs are required at check-in — for example Aadhaar Card, PAN Card, Voter ID, Passport or Driving Licence.
           </li>
         </ul>
 

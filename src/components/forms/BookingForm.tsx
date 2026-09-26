@@ -246,6 +246,9 @@ export function BookingForm({ roomTypes, checkOutTime, gateClosingTime, whatsapp
         <p className="booking-success-note">
           <Icon name="info" size={18} /> This is a booking request, not a confirmed reservation. No payment has been taken.
         </p>
+        <p className="booking-success-note">
+          <Icon name="shield" size={18} /> Please carry two national ID proofs for each guest. To cancel, call {phones.join(" / ")}.
+        </p>
         <div className="btn-row no-print" style={{ justifyContent: "center" }}>
           <button type="button" className="btn btn-primary" onClick={() => window.print()}>
             Print / Save
@@ -322,7 +325,7 @@ export function BookingForm({ roomTypes, checkOutTime, gateClosingTime, whatsapp
           </div>
           <div className="field">
             <label htmlFor="rooms">
-              Number of rooms <span className="label-hi" lang="hi">कमरे</span>
+              Rooms / beds <span className="label-hi" lang="hi">कमरे / बेड</span>
             </label>
             <Stepper
               id="rooms"
@@ -338,7 +341,9 @@ export function BookingForm({ roomTypes, checkOutTime, gateClosingTime, whatsapp
           </div>
           {roomTypes.length > 1 ? (
             <div className="field span-2">
-              <label htmlFor="roomType">Room type</label>
+              <label htmlFor="roomType">
+                Stay type <span className="label-hi" lang="hi">कक्ष प्रकार</span>
+              </label>
               <select className="input" id="roomType" name="roomType" value={form.roomType} onChange={(e) => set("roomType", e.target.value)}>
                 {roomTypes.map((r) => (
                   <option key={r.slug} value={r.slug}>
