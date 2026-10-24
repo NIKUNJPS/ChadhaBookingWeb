@@ -309,11 +309,9 @@ export default async function HomePage() {
               { img: images.balcony, title: "Balconies", hi: "बालकनी", text: "Sunlit balconies with chairs, a table and a view of the trees." },
             ].map((c, i) => (
               <figure key={c.title} className="arch-card" data-reveal style={{ "--delay": `${i * 0.1}s` } as React.CSSProperties}>
-                <div
-                  className="arch-card-img img-frame img-zoom"
-                  style={{ aspectRatio: `${c.img.src.width} / ${c.img.src.height}` }}
-                >
-                  <Image src={c.img.src} alt={c.img.alt} fill sizes="(max-width: 640px) 85vw, (max-width: 1024px) 45vw, 24vw" placeholder="blur" style={{ objectFit: "cover" }} />
+                <div className="arch-card-img img-frame">
+                  <Image src={c.img.src} alt="" aria-hidden="true" fill sizes="240px" quality={60} className="arch-card-bg" style={{ objectFit: "cover" }} />
+                  <Image src={c.img.src} alt={c.img.alt} fill sizes="(max-width: 640px) 85vw, (max-width: 1100px) 45vw, 560px" placeholder="blur" style={{ objectFit: "contain" }} />
                 </div>
                 <figcaption>
                   <span className="arch-card-num" aria-hidden="true">0{i + 1}</span>
