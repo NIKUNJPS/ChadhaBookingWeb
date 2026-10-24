@@ -73,7 +73,7 @@ export function siteJsonLd(s: SiteSettings) {
         name: s.name.en,
         alternateName: s.name.hi,
         url: id,
-        logo: absoluteUrl("/icon.svg"),
+        logo: absoluteUrl("/icon-512.png"),
         telephone: official(s.contact.phone),
         contactPoint: [s.contact.phone, s.contact.altPhone].filter(Boolean).map((t) => ({ "@type": "ContactPoint", telephone: t, contactType: "reservations", areaServed: "IN", availableLanguage: ["Hindi", "Marathi", "English"] })),
         address: postalAddress(s),
