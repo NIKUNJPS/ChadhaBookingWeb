@@ -640,17 +640,17 @@
 .arch-rail {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  align-items: end;
   gap: 22px;
 }
 .arch-card {
   margin: 0;
 }
-.arch-card:nth-child(even) {
-  margin-top: 56px;
-}
+/* Frame takes each photo's own proportions (set inline) so the whole picture shows; a shallow arch crowns it. */
 .arch-card-img {
-  aspect-ratio: 3 / 4.2;
-  border-radius: 999px 999px var(--radius) var(--radius);
+  position: relative;
+  overflow: hidden;
+  border-radius: 50% 50% var(--radius) var(--radius) / 56px 56px var(--radius) var(--radius);
   box-shadow: var(--shadow-md);
 }
 .arch-card figcaption {
@@ -699,9 +699,7 @@
   .arch-card {
     flex: 0 0 78%;
     scroll-snap-align: start;
-  }
-  .arch-card:nth-child(even) {
-    margin-top: 0;
+    align-self: flex-end;
   }
 }
 
