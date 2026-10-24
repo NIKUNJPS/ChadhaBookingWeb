@@ -44,8 +44,8 @@ export default async function FacilitiesPage() {
           <div className="spaces-grid">
             {[
               { img: images.courtyardMandir, title: "Courtyard", hi: "आँगन", text: "A skylit courtyard with wooden galleries, leading to the mandir." },
-              { img: images.passage, title: "Passages", hi: "गलियारे", text: "Wide passages with patterned tiles, lanterns and wooden beams." },
-              { img: images.balcony, title: "Balconies", hi: "बालकनी", text: "Airy balconies framed by hand-carved wooden jaali." },
+              { img: images.passage, title: "Passages", hi: "गलियारे", text: "Wide passages with terracotta tiles and wooden roof beams around the courtyard." },
+              { img: images.balcony, title: "Balconies", hi: "बालकनी", text: "Airy balconies with seating, framed by a golden floral jaali." },
               { img: images.bathroom, title: "Attached Bathrooms", hi: "संलग्न स्नानघर", text: "Every room has its own clean attached bathroom." },
             ].map((s, i) => (
               <figure key={s.title} className="space-card" data-reveal style={{ "--delay": `${(i % 2) * 0.1}s` } as React.CSSProperties}>

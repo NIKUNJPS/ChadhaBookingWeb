@@ -33,18 +33,19 @@ export const roomTypes: RoomType[] = [
     slug: "guest-room",
     name: { en: "Guest Room", hi: "अतिथि कक्ष" },
     summary:
-      "A clean, airy family room with its own attached bathroom, steel beds, fresh white bedding, a ceiling fan and wooden windows — simple comfort in a peaceful, devotional setting.",
+      "A clean, spacious family room with its own attached bathroom, comfortable beds with fresh bedsheets, a wooden-beamed roof and traditional wooden doors and windows — simple comfort in a peaceful, devotional setting.",
     description: [
-      "Our guest rooms are designed for a simple and restful stay. High ceilings with exposed wooden beams, soft peach walls and warm lighting create a calm atmosphere after a day of darshan or travel.",
-      "Each room is furnished with steel beds and clean white bedding, a ceiling fan, wooden windows and doors, and seating. Every room has its own attached bathroom, and each room comfortably accommodates a whole family.",
+      "Our guest rooms are designed for a simple and restful stay. High ceilings with exposed wooden beams, clean white walls and traditional wooden doors and windows create a calm atmosphere after a day of darshan or travel.",
+      "Each room is furnished with comfortable beds with fresh bedsheets and pillows, a ceiling fan, wooden windows and doors, and seating. Every room has its own attached bathroom, and each room comfortably accommodates a whole family.",
       "Being within the same premises as Shree Gopal Krishna Mandir and Shah Stores, guests have prayer and everyday essentials close at hand.",
     ],
     images: [
       images.guestRoom,
+      images.guestRoomPanorama,
+      images.guestRoomBeds,
       images.bathroom,
-      images.passage,
       images.balcony,
-      images.passageLanterns,
+      images.passage,
     ],
     amenities: [
       amenities.family,

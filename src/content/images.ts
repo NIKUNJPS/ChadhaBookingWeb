@@ -11,6 +11,8 @@ import courtyardMandir from "@/assets/images/courtyard-mandir.jpg";
 import passage from "@/assets/images/passage.jpg";
 import balcony from "@/assets/images/balcony.jpg";
 import guestRoom from "@/assets/images/guest-room.jpg";
+import guestRoomBeds from "@/assets/images/guest-room-beds.jpg";
+import guestRoomPanorama from "@/assets/images/guest-room-panorama.jpg";
 import bathroom from "@/assets/images/bathroom.jpg";
 import shahStoresStorefront from "@/assets/images/shah-stores-storefront.jpg";
 import mandirEntranceDoor from "@/assets/images/mandir-entrance-door.jpg";
@@ -46,19 +48,27 @@ export const images = {
   },
   passage: {
     src: passage,
-    alt: "Guest passage with exposed wooden roof beams, arched wall niches, patterned floor tiles and hanging brass lanterns",
+    alt: "Upper-floor guest passage with a wooden-beamed roof, terracotta-tiled floor and a carved wooden pavilion over the courtyard",
   },
   balcony: {
     src: balcony,
-    alt: "Balcony with a carved wooden jaali frieze, peach walls and a view of the trees outside",
+    alt: "Guest balcony with chairs and a table beneath a golden floral jaali, with a view of the trees outside",
   },
   guestRoom: {
     src: guestRoom,
-    alt: "Guest room with steel beds and clean white bedding, a ceiling fan, wooden windows and door, and seating",
+    alt: "Spacious guest room with a double bed and an extra single bed, white walls, a wooden-beamed roof, traditional wooden doors and windows and a stone-tiled floor",
+  },
+  guestRoomBeds: {
+    src: guestRoomBeds,
+    alt: "Two joined beds with fresh bedsheets and pillows in a guest room with a wooden-beamed roof",
+  },
+  guestRoomPanorama: {
+    src: guestRoomPanorama,
+    alt: "Wide view of a guest room with a double bed, an extra single bed and traditional wooden doors",
   },
   bathroom: {
     src: bathroom,
-    alt: "Attached bathroom with marble-finish walls, shower, wash basin and patterned floor tiles",
+    alt: "Clean attached bathroom with a western toilet, wash basin, shower taps and tiled walls",
   },
   shahStoresStorefront: {
     src: shahStoresStorefront,
@@ -82,11 +92,11 @@ export const images = {
   },
   balconyJaali: {
     src: balconyJaali,
-    alt: "Close view of the hand-carved floral wooden jaali above the balcony",
+    alt: "Golden floral jaali framing the view from a guest balcony",
   },
   passageLanterns: {
     src: passageLanterns,
-    alt: "Wooden pavilion with carved fretwork and golden lanterns in the guest passage",
+    alt: "Carved wooden pavilion with golden hangings above the courtyard opening in the guest passage",
   },
   // ── Shree Gopal Krishna Mandir: darshan & utsav ──
   murtiDarshan: {

@@ -22,9 +22,11 @@ const jobs = [
   ["front-facade", "front-facade.png"],
   ["exterior-facade", "exterior-facade.png"],
   ["courtyard-mandir", "courtyard-mandir.png"],
-  ["passage", "passage.png"],
+  ["passage", "passage.png", { left: 0, top: 180, width: 837, height: 1150 }],
   ["balcony", "balcony.png"],
   ["guest-room", "guest-room.png"],
+  ["guest-room-beds", "guest-room-beds.png"],
+  ["guest-room-panorama", "guest-room-panorama.png"],
   ["bathroom", "bathroom.png"],
   // Details cropped from the originals
   ["shah-stores-storefront", "front-facade.png", { left: 92, top: 608, width: 606, height: 400 }],
@@ -32,8 +34,8 @@ const jobs = [
   ["facade-signboard", "front-facade.png", { left: 380, top: 150, width: 690, height: 400 }],
   ["mandir-shrine", "courtyard-mandir.png", { left: 330, top: 700, width: 440, height: 380 }],
   ["courtyard-skylight", "courtyard-mandir.png", { left: 200, top: 0, width: 700, height: 620 }],
-  ["balcony-jaali", "balcony.png", { left: 460, top: 330, width: 626, height: 560 }],
-  ["passage-lanterns", "passage.png", { left: 300, top: 420, width: 480, height: 520 }],
+  ["balcony-jaali", "balcony-view.png", { left: 150, top: 40, width: 1500, height: 700 }],
+  ["passage-lanterns", "passage.png", { left: 170, top: 540, width: 440, height: 400 }],
   // Shree Gopal Krishna Mandir — darshan & utsav photographs
   ["murti-darshan", "murti-darshan.jpeg"],
   ["murti-shringar", "murti-shringar.jpeg"],

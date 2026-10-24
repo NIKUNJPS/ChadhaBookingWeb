@@ -104,7 +104,7 @@ export default async function AboutPage() {
             <SectionHeading align="left" en="A Peaceful Place to Stay" hi="शांतिपूर्ण प्रवास" id="peaceful" title={<>Rest, <em>simply</em></>} />
             <div className="prose" data-reveal>
               <p>
-                Rooms are airy and uncluttered, with steel beds and clean white bedding, ceiling fans, wooden windows and seating. Every room has its own attached bathroom, and each room comfortably accommodates a whole family.
+                Rooms are airy and uncluttered, with comfortable beds and fresh bedsheets, ceiling fans, wooden windows and seating. Every room has its own attached bathroom, and each room comfortably accommodates a whole family.
               </p>
               <h3>Guest Hospitality — <span lang="sa" className="hi">अतिथिदेवो भव</span></h3>
               <p>

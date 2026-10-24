@@ -85,7 +85,15 @@ export function siteJsonLd(s: SiteSettings) {
         alternateName: s.name.hi,
         description: DEFAULT_DESCRIPTION,
         url: id,
-        image: [imgUrl(images.frontFacade), imgUrl(images.exteriorFacade), imgUrl(images.guestRoom)],
+        image: [
+          imgUrl(images.frontFacade),
+          imgUrl(images.exteriorFacade),
+          imgUrl(images.guestRoom),
+          imgUrl(images.guestRoomPanorama),
+          imgUrl(images.bathroom),
+          imgUrl(images.balcony),
+          imgUrl(images.passage),
+        ],
         telephone: official(s.contact.phone),
         address: postalAddress(s),
         geo: s.contact.geo

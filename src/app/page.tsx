@@ -303,10 +303,10 @@ export default async function HomePage() {
           />
           <div className="arch-rail">
             {[
-              { img: images.passage, title: "Passages", hi: "गलियारे", text: "Wide, calm corridors under wooden roof beams, lit by brass lanterns." },
-              { img: images.balconyJaali, title: "Carved Jaali", hi: "जाली", text: "Hand-carved floral fretwork frames the view from the balconies." },
+              { img: images.passage, title: "Passages", hi: "गलियारे", text: "Wide, airy corridors under wooden roof beams around the courtyard." },
+              { img: images.balconyJaali, title: "Carved Jaali", hi: "जाली", text: "Golden floral jaali frames the view from the balconies." },
               { img: images.exteriorFacade, title: "Facade", hi: "मुखौटा", text: "Peach walls, wooden shutters and a tiled sloping roof glowing at dusk." },
-              { img: images.balcony, title: "Balconies", hi: "बालकनी", text: "Sunlit balconies with marble-finish floors and a view of the trees." },
+              { img: images.balcony, title: "Balconies", hi: "बालकनी", text: "Sunlit balconies with chairs, a table and a view of the trees." },
             ].map((c, i) => (
               <figure key={c.title} className="arch-card" data-reveal style={{ "--delay": `${i * 0.1}s` } as React.CSSProperties}>
                 <div className="arch-card-img img-frame img-zoom parallax-frame">
