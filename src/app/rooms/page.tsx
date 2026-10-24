@@ -7,7 +7,7 @@ import { GuestNotice } from "@/components/ui/GuestNotice";
 import { BookingCta, RoomCard } from "@/components/sections/Sections";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Rooms",
+  title: "Rooms in Nashik near Ramkund — Family Rooms & Bunk Beds",
   description:
     "11 clean, peaceful family rooms with attached bathrooms, plus bunk beds with lockers, at Shree Ganeshdas Gopaldas Chadha Dharamshala, Ramkund, Panchavati, Nashik. Check-out 10:00 AM.",
   path: "/rooms",

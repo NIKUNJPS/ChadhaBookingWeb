@@ -12,7 +12,7 @@ import { GuestNotice } from "@/components/ui/GuestNotice";
 import { BookingForm } from "@/components/forms/BookingForm";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Book a Room",
+  title: "Book a Room in Nashik near Ramkund, Panchavati",
   description:
     "Send a room booking request to Shree Ganeshdas Gopaldas Chadha Dharamshala, Nashik. Receive a booking reference instantly. Check-out 10:00 AM · Main gate closes 10:00 PM.",
   path: "/book",

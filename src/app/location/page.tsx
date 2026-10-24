@@ -12,9 +12,9 @@ import { LocationBlock } from "@/components/sections/Sections";
 import { NearbyPlaces } from "@/components/devotional/Devotional";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Location — Near Ramkund, Panchavati",
+  title: "Location — Near Ramkund & Kalaram Mandir, Panchavati",
   description:
-    "Shree Ganeshdas Gopaldas Chadha Dharamshala is near Ramkund, Panchavati, Nashik — close to Kalaram Mandir, Kapaleshwar Mahadev, Sita Gufa and the Godavari ghats. Directions, nearby tirth and day yatras to Trimbakeshwar and more.",
+    "Shree Ganeshdas Gopaldas Chadha Dharamshala is the first premises near Ramkund, Panchavati, Nashik — the best stay for the Simhastha Kumbh Mela 2027, close to Kalaram Mandir, Kapaleshwar Mahadev, Sita Gufa and the Godavari ghats. Directions, nearby tirth and day yatras to Trimbakeshwar and more.",
   path: "/location",
   image: images.frontFacade,
 });
@@ -44,7 +44,7 @@ export default async function LocationPage() {
         eyebrowHi="स्थान"
         titleHi="रामकुंड, पंचवटी"
         title="Near Ramkund, Panchavati"
-        subtitle={`${settings.name.en}, ${settings.city} — in the sacred land of Shri Ram's vanvas, on the banks of the Godavari.`}
+        subtitle={`${settings.name.en}, ${settings.city} — the first premises near Ramkund, in the sacred land of Shri Ram's vanvas, on the banks of the Godavari.`}
         crumbs={[{ name: "Location", path: "/location" }]}
       >
         <div className="btn-row">

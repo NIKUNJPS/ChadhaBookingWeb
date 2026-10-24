@@ -105,7 +105,11 @@ export const faqs: FaqItem[] = [
   },
   {
     q: "Where is the Dharamshala located?",
-    a: "The Dharamshala is in Panchavati, Nashik, near Ramkund on the Godavari — close to Kalaram Mandir, Kapaleshwar Mahadev Mandir, Sita Gufa and the other sacred sites of Panchavati.",
+    a: "The Dharamshala is the first premises near Ramkund on the Godavari, in Panchavati, Nashik — close to Kalaram Mandir, Kapaleshwar Mahadev Mandir, Sita Gufa and the other sacred sites of Panchavati.",
+  },
+  {
+    q: "Is the Dharamshala a good place to stay for the Kumbh Mela 2027?",
+    a: "Yes. As the first premises near Ramkund — the main snan ghat of the Nashik Simhastha Kumbh Mela — it is the best place to stay for the upcoming Kumbh Mela 2027. Rooms are expected to fill early during the Kumbh, so please send your booking request well in advance.",
   },
   {
     q: "Can we organise a Bhagwat Saptah or other religious programme here?",

@@ -4,9 +4,9 @@ import { images } from "@/content/images";
 import { official } from "./placeholders";
 import { absoluteUrl } from "./site-url";
 
-export const DEFAULT_TITLE = "Shree Ganeshdas Gopaldas Chadha Dharamshala | Nashik";
+export const DEFAULT_TITLE = "Chadha Dharamshala Nashik | First Premises near Ramkund, Panchavati";
 export const DEFAULT_DESCRIPTION =
-  "Shree Ganeshdas Gopaldas Chadha Dharamshala near Ramkund, Panchavati, Nashik offers peaceful guest accommodation with 11 family rooms, Shree Gopal Krishna Mandir and Shah Stores within the premises.";
+  "Shree Ganeshdas Gopaldas Chadha Dharamshala — the first premises near Ramkund, Panchavati, Nashik and the best place to stay for the upcoming Simhastha Kumbh Mela 2027. 11 family rooms with attached bathrooms, bunk beds with lockers, Shree Gopal Krishna Mandir and Shah Stores within the premises. Close to Kalaram Mandir and the Godavari ghats.";
 
 const ogImageFor = (img: { src: { src: string; width: number; height: number } | string; alt: string }) =>
   typeof img.src === "string"

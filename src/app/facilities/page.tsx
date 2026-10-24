@@ -9,7 +9,7 @@ import { GuestNotice } from "@/components/ui/GuestNotice";
 import { BookingCta, FacilitiesGrid } from "@/components/sections/Sections";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Facilities",
+  title: "Facilities — Dharamshala Stay in Panchavati",
   description:
     "Facilities at Shree Ganeshdas Gopaldas Chadha Dharamshala, Nashik: 11 guest rooms, Shree Gopal Krishna Mandir, Shah Stores, balconies, courtyard, ceiling fans and an attached bathroom in every room.",
   path: "/facilities",

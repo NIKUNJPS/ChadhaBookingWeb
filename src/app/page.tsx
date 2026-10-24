@@ -102,7 +102,7 @@ export default async function HomePage() {
               { icon: "bed", en: "11 Family Rooms", hi: "11 पारिवारिक कक्ष" },
               { icon: "temple", en: "Shree Gopal Krishna Mandir", hi: "मंदिर परिसर में" },
               { icon: "store", en: "In-house Shah Stores", hi: "शाह स्टोअर्स" },
-              { icon: "family", en: "Peaceful Family Stay", hi: "शांतिपूर्ण पारिवारिक प्रवास" },
+              { icon: "pin", en: "First Premises near Ramkund", hi: "रामकुंड के पास पहला परिसर" },
             ].map((it, i) => (
               <li key={it.en} data-reveal style={{ "--delay": `${i * 0.1}s` } as React.CSSProperties}>
                 <span className="info-icon">
@@ -139,6 +139,9 @@ export default async function HomePage() {
               <p className="muted-p">
                 With {settings.totalRooms} guest rooms, warm wooden architecture, a sunlit courtyard and Shah Stores at the entrance for everyday needs, it is a simple and trustworthy home for families, pilgrims and travellers.
               </p>
+              <p className="muted-p">
+                As the <strong>first premises near Ramkund</strong>, it is the <strong>best place to stay for the upcoming Simhastha Kumbh Mela 2027</strong> — steps from the main Kumbh snan ghat, and close to Kalaram Mandir, Kapaleshwar Mahadev and Sita Gufa. A convenient base for Godavari snan, Panchavati darshan and day yatras to Trimbakeshwar.
+              </p>
             </div>
             <p className="intro-atithi" data-reveal>
               <span lang="sa" className="hi-display">॥ अतिथिदेवो भव ॥</span>
@@ -152,7 +155,7 @@ export default async function HomePage() {
                 <Icon name="temple" size={22} /> Mandir within the premises
               </li>
               <li>
-                <Icon name="pin" size={22} /> Near Ramkund, Panchavati
+                <Icon name="pin" size={22} /> First premises near Ramkund
               </li>
               <li>
                 <Icon name="family" size={22} /> Family-friendly & peaceful

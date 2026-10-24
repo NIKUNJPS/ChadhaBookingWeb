@@ -9,7 +9,7 @@ import { GuestNotice } from "@/components/ui/GuestNotice";
 import { ContactForm } from "@/components/forms/ContactForm";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contact Us",
+  title: "Contact & Room Booking Phone Number",
   description:
     "Contact Shree Ganeshdas Gopaldas Chadha Dharamshala, Ramkund, Panchavati, Nashik — call +91 98224 19165 / +91 70577 00566, WhatsApp, address and map.",
   path: "/contact",

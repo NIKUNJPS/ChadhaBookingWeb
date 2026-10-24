@@ -12,7 +12,7 @@ import { ShlokaBlock } from "@/components/devotional/Devotional";
 import { getShlokas } from "@/lib/cms";
 
 export const metadata: Metadata = pageMetadata({
-  title: "About the Dharamshala",
+  title: "About — Dharamshala in Panchavati, Nashik",
   description:
     "About Shree Ganeshdas Gopaldas Chadha Dharamshala, Nashik — 11 family guest rooms in traditional architecture, with Shree Gopal Krishna Mandir and Shah Stores within the premises.",
   path: "/about",

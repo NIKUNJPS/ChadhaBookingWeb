@@ -7,7 +7,7 @@ import { GalleryGrid } from "@/components/gallery/GalleryGrid";
 import { BookingCta } from "@/components/sections/Sections";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Gallery",
+  title: "Photos — Rooms, Mandir & Courtyard",
   description:
     "Photographs of Shree Ganeshdas Gopaldas Chadha Dharamshala, Nashik — exterior, rooms, Shree Gopal Krishna Mandir, courtyard, passages, balconies, Shah Stores and architecture.",
   path: "/gallery",
