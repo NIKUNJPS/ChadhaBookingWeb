@@ -37,7 +37,7 @@ export const siteSettings: SiteSettings = {
     whatsapp: "919822419165", // WhatsApp chat button (country code + number, digits only)
     // Booking requests & enquiries are sent to these numbers (see src/lib/notify.ts)
     notifyNumbers: ["919822419165", "917057700566"],
-    address: "Ramkund, Panchavati, Nashik, Maharashtra 422003",
+    address: "4429/B, Chadha Dharamshala, Paras Ram Puriya Road, Ramkund, Panchavati, Nashik, Maharashtra 422003",
     plusCode: "2Q5V+G45",
     mapLabel: "Chadha Dharamshala",
     // Map pin at the premises (same location as Shree Gopal Krishna Mandir). The "Chadha Dharamshala" name is shown on the site's own map card.

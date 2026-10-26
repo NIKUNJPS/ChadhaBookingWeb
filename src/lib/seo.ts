@@ -53,7 +53,7 @@ const imgUrl = (img: { src: { src: string } | string }) =>
 function postalAddress(s: SiteSettings) {
   return {
     "@type": "PostalAddress",
-    streetAddress: "Ramkund, Panchavati",
+    streetAddress: "4429/B, Chadha Dharamshala, Paras Ram Puriya Road, Ramkund, Panchavati",
     postalCode: "422003",
     addressLocality: s.city,
     addressRegion: s.region,
@@ -99,6 +99,9 @@ export function siteJsonLd(s: SiteSettings) {
         geo: s.contact.geo
           ? { "@type": "GeoCoordinates", latitude: s.contact.geo.lat, longitude: s.contact.geo.lng }
           : undefined,
+        hasMap: s.contact.directionsUrl,
+        areaServed: ["Panchavati", "Ramkund", "Nashik"],
+        keywords: "dharamshala near me, hotel near Ramkund, rooms near Kalaram Mandir, Kumbh Mela 2027 stay Nashik",
         numberOfRooms: s.totalRooms,
         checkoutTime: "10:00",
         checkinTime: official(s.timings.checkIn ?? undefined),
