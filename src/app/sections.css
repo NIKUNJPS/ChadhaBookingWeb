@@ -2390,7 +2390,8 @@
   background: var(--beige-50);
   color: var(--ink-soft);
 }
-.status-pending {
+.status-pending,
+.status-requested {
   background: #fbefd6;
   color: #7a5310;
 }
@@ -2413,6 +2414,10 @@
 .status-maintenance {
   background: #f6dfdf;
   color: #7a1f2b;
+}
+.status-no-show {
+  background: #e7e1dc;
+  color: #4a3a30;
 }
 .admin-cards {
   display: grid;

@@ -40,7 +40,7 @@ The owner's original photos are kept untouched in `assets/photos/`. `npm run ima
 
 - `/book` sends a **booking request**. Guests get an instant reference (e.g. `CDS-260925-7K3Q`). **No payment is taken.**
 - Validation is shared between the browser and the server: `src/lib/booking/validation.ts`.
-- Storage goes through `src/lib/booking/store.ts` (`BookingRepository`). By default it writes JSON to `/.data`, which works on a VPS or single server. On serverless hosts (e.g. Vercel), set `BOOKING_WEBHOOK_URL` / `CONTACT_WEBHOOK_URL` or swap in a database that implements the same interface.
+- Requests are stored in Postgres (see **Admin & database** below) and arrive in the admin as **Requested**.
 - Online payment can be added later in `src/lib/payments/index.ts` (the `PaymentProvider` interface). Credentials go in environment variables only.
 
 ## Booking notifications (98224 19165 · 70577 00566)
@@ -58,11 +58,48 @@ Once any key is set, guests see "Your request has been sent to the Dharamshala" 
 
 `/admin` is protected by HTTP Basic Auth (`ADMIN_USER` / `ADMIN_PASSWORD`) and is disabled when no password is set. Current features:
 
-- **Bookings:** status workflow (Pending → Confirmed → Checked-in → Checked-out / Cancelled) and room assignment
+- **Bookings:** status workflow (Requested → Confirmed → Checked-in → Checked-out, plus Cancelled / No-show) and room assignment
 - **Rooms & availability**, **Guests**, **Messages**
 - **Content overview:** contact details, timings, mandir info, store, announcements, facilities, gallery
 
 All pages read content through `src/lib/cms.ts`. When a full CMS or database backend is added, only that file changes.
+
+## Admin & database
+
+All bookings, rooms, maintenance blocks, contact messages and the audit log live in **Postgres**, accessed through Drizzle ORM (`src/lib/db`). The repositories that the website and admin use are in `src/lib/booking/repository.ts`.
+
+| Env var | Purpose |
+|---|---|
+| `DATABASE_URL` | Postgres connection string (Neon on Vercel). Empty in local development = embedded database in `.data/pglite`. |
+| `ADMIN_USER` / `ADMIN_PASSWORD` | Login for `/admin` (browser password prompt). Admin is disabled while `ADMIN_PASSWORD` is empty. |
+
+**Local development**
+
+```bash
+npm run db:migrate     # create tables + the 12 rooms (also happens automatically on first use)
+npm run db:import      # one-time: copy old bookings/messages from .data/*.json
+npm run db:seed        # optional SAMPLE bookings for testing (npm run db:seed -- --clear removes them)
+npm run dev
+```
+
+The embedded database can only be opened by one process, so stop `npm run dev` before running a `db:` script.
+
+**Production (Vercel)**
+
+1. Vercel → project → *Storage* → add **Neon Postgres** and connect it to the project (sets `DATABASE_URL`).
+2. Set `ADMIN_USER` and a strong `ADMIN_PASSWORD`.
+3. Build command: `npm run db:migrate && next build`, so every deploy applies new migrations.
+4. If any bookings exist in an old `.data` folder, run `DATABASE_URL=… npm run db:import` once from your computer.
+
+**Logging in:** open `/admin`; the browser asks for the user name and password above.
+
+**Rooms:** 1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15 are created by migration `drizzle/0001_seed_rooms.sql` (room 15 as the 8-bed bunk room). Floor, type, capacity and notes are edited in the admin.
+
+**Double booking:** a stay occupies the nights `[check-in, check-out)`, so a room checked out at 10:00 AM can be checked into the same day. Room assignments are checked inside a transaction that locks the room rows, against Requested/Confirmed/Checked-in bookings and maintenance blocks; the error names the clashing booking.
+
+**Changing the schema:** edit `src/lib/db/schema.ts`, run `npm run db:generate`, commit the new file in `/drizzle`, then `npm run db:migrate`.
+
+**Smoke test of the public booking API:** with the site running, `npm run db:smoke` (creates one "Smoke Test" request — cancel it afterwards).
 
 ## SEO & accessibility
 

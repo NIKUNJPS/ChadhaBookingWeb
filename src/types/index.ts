@@ -115,14 +115,43 @@ export interface RoomUnit {
 /* Bookings                                                            */
 /* ------------------------------------------------------------------ */
 
+export type RoomKind = "family" | "bunk";
+
+/** A physical room as stored in the database and edited on /admin/rooms. */
+export interface Room {
+  id: number;
+  number: number;
+  floor: string;
+  type: RoomKind;
+  capacity: number;
+  /** Bunk beds in the room (type "bunk" only). */
+  beds: number;
+  active: boolean;
+  notes: string;
+}
+
 export const BOOKING_STATUSES = [
-  "pending",
+  "requested",
   "confirmed",
   "checked-in",
   "checked-out",
   "cancelled",
+  "no-show",
 ] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+
+/** Statuses that hold a room for their dates (used by the double-booking check). */
+export const ACTIVE_BOOKING_STATUSES = ["requested", "confirmed", "checked-in"] as const satisfies readonly BookingStatus[];
+
+export const BOOKING_SOURCES = ["website", "phone", "walk-in"] as const;
+export type BookingSource = (typeof BOOKING_SOURCES)[number];
+
+/** A room (or one bunk bed in it) assigned to a booking. bed 0 = the whole room. */
+export interface AssignedRoom {
+  roomId: number;
+  roomNumber: number;
+  bed: number;
+}
 
 export interface BookingRequestInput {
   checkIn: string; // YYYY-MM-DD
@@ -140,11 +169,22 @@ export interface BookingRequestInput {
 export interface Booking extends BookingRequestInput {
   id: string; // booking reference, e.g. CDS-260925-7K3Q
   status: BookingStatus;
-  assignedRoom?: string;
+  source: BookingSource;
+  assignedRooms: AssignedRoom[];
+  altMobile: string;
+  idProofType: string;
+  idProofNumber: string;
+  idProof2Type: string;
+  idProof2Number: string;
+  /** Whole rupees. */
+  amount: number;
+  advance: number;
+  paymentMode: string;
+  /** Internal admin notes (never shown publicly). */
+  notes: string;
   createdAt: string;
   updatedAt: string;
   payment: { provider: string; status: "not-required" | "pending" | "paid" | "failed"; amount?: number };
-  source: "website";
 }
 
 export interface ContactMessage {

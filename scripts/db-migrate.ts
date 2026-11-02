@@ -1,0 +1,35 @@
+/**
+ * Applies the SQL migrations in /drizzle.   npm run db:migrate
+ * Safe to run repeatedly (already-applied migrations are skipped). On Vercel, run it as part
+ * of the build command: `npm run db:migrate && next build`.
+ */
+import { describeTarget } from "./_env";
+import { getDb, MIGRATIONS_DIR } from "@/lib/db/client";
+
+async function main() {
+  console.log(`Migrating ${describeTarget()} …`);
+  const url = process.env.DATABASE_URL;
+  if (url) {
+    const [{ Pool, neonConfig }, { drizzle }, { migrate }, { default: ws }] = await Promise.all([
+      import("@neondatabase/serverless"),
+      import("drizzle-orm/neon-serverless"),
+      import("drizzle-orm/neon-serverless/migrator"),
+      import("ws"),
+    ]);
+    neonConfig.webSocketConstructor = ws;
+    const pool = new Pool({ connectionString: url });
+    await migrate(drizzle({ client: pool }), { migrationsFolder: MIGRATIONS_DIR });
+    await pool.end();
+  } else {
+    await getDb(); // the local database migrates itself on connect
+  }
+  console.log("Done.");
+}
+
+main().then(
+  () => process.exit(0), // the embedded local database would otherwise keep Node running
+  (err: unknown) => {
+    console.error(err);
+    process.exit(1);
+  },
+);

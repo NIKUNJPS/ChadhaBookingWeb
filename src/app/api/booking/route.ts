@@ -5,7 +5,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { bookingMessage, notifyOwners } from "@/lib/notify";
 
 /**
- * POST /api/booking — creates a booking REQUEST (status "pending").
+ * POST /api/booking — creates a booking REQUEST (status "requested").
  * No payment is processed. See src/lib/payments for adding a gateway later.
  */
 export async function POST(req: Request) {

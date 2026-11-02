@@ -1,14 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { BOOKING_STATUSES } from "@/types";
-import { bookings, messages } from "@/lib/booking/store";
+import { bookings, messages, rooms } from "@/lib/booking/store";
 import {
   getAnnouncements,
   getFacilities,
   getGallery,
   getMandir,
   getRoomTypes,
-  getRoomUnits,
   getShahStores,
   getSiteSettings,
 } from "@/lib/cms";
@@ -44,7 +43,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     messages.list(),
     getSiteSettings(),
     getRoomTypes(),
-    getRoomUnits(),
+    rooms.list(),
     getFacilities({ includeUnconfirmed: true }),
     getGallery(),
     getMandir(),
@@ -149,11 +148,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                       <td colSpan={2}>
                         <form action={updateBookingStatus} className="admin-status-form">
                           <input type="hidden" name="id" value={b.id} />
-                          <select name="assignedRoom" defaultValue={b.assignedRoom ?? ""} aria-label={`Assign room for ${b.id}`}>
+                          <select name="assignedRoom" defaultValue={b.assignedRooms[0] ? String(b.assignedRooms[0].roomNumber) : ""} aria-label={`Assign room for ${b.id}`}>
                             <option value="">— room —</option>
                             {units.map((u) => (
                               <option key={u.id} value={u.number}>
-                                {u.number.replace(/[[\]]/g, "")}
+                                {u.number}
                               </option>
                             ))}
                           </select>
@@ -220,22 +219,26 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     <th>Room number</th>
                     <th>Room type</th>
                     <th>Floor</th>
-                    <th>Price</th>
+                    <th>Capacity</th>
                     <th>Status</th>
                     <th>Current booking</th>
                   </tr>
                 </thead>
                 <tbody>
                   {units.map((u) => {
-                    const current = allBookings.find((b) => b.assignedRoom === u.number && (b.status === "confirmed" || b.status === "checked-in"));
+                    const current = allBookings.find(
+                      (b) => b.assignedRooms.some((r) => r.roomId === u.id) && (b.status === "confirmed" || b.status === "checked-in"),
+                    );
                     return (
                       <tr key={u.id}>
-                        <td><Value v={u.number} /></td>
-                        <td>{roomTypes.find((r) => r.slug === u.typeSlug)?.name.en}</td>
-                        <td><Value v={u.floor} /></td>
-                        <td>{u.price ?? "—"}</td>
+                        <td>{u.number}</td>
+                        <td>{u.type === "bunk" ? `Bunk beds (${u.beds})` : "Family room"}</td>
+                        <td>{u.floor || "—"}</td>
+                        <td>{u.capacity}</td>
                         <td>
-                          <span className={`status status-${current ? current.status : u.status}`}>{current ? current.status : u.status}</span>
+                          <span className={`status status-${current ? current.status : u.active ? "available" : "blocked"}`}>
+                            {current ? current.status : u.active ? "available" : "inactive"}
+                          </span>
                         </td>
                         <td>{current ? `${current.id} · ${current.fullName}` : "—"}</td>
                       </tr>
