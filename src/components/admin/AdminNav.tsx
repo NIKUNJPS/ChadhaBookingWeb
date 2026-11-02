@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 const ITEMS = [
   { href: "/admin", label: "Overview", exact: true },
   { href: "/admin/calendar", label: "Calendar" },
+  { href: "/admin/timeline", label: "Timeline" },
   { href: "/admin/bookings", label: "Bookings" },
   { href: "/admin/bookings?status=requested", label: "Web requests", badge: true },
   { href: "/admin/arrivals", label: "Arrivals" },

@@ -230,16 +230,24 @@ export class PgAdminRepository {
     });
   }
 
-  /** Moves a booking to new dates and/or a single room (timeline drag). */
+  /** Moves a booking to new dates and/or moves one of its rooms to another room (timeline drag). */
   async moveBooking(id: string, move: { checkIn: string; checkOut: string; fromRoomId?: number; toRoomId?: number }, actor: string) {
     const db = await this.db();
     return db.transaction(async (tx) => {
       const [before] = await tx.select().from(B).where(eq(B.id, id)).for("update");
       if (!before) throw new BookingConflictError(`Booking ${id} no longer exists.`);
       const current = await tx.select({ roomId: BR.roomId, bed: BR.bed }).from(BR).where(eq(BR.bookingId, id));
-      const rooms = current.map((r) =>
-        move.fromRoomId !== undefined && move.toRoomId !== undefined && r.roomId === move.fromRoomId ? { roomId: move.toRoomId, bed: 0 } : r,
-      );
+      // Dropping an unassigned request on a room assigns it; otherwise only the dragged room changes.
+      const rooms =
+        current.length === 0 && move.toRoomId !== undefined
+          ? [{ roomId: move.toRoomId, bed: 0 }]
+          : current.map((r) =>
+              move.fromRoomId !== undefined && move.toRoomId !== undefined && r.roomId === move.fromRoomId
+                ? { roomId: move.toRoomId, bed: 0 }
+                : r,
+            );
+      if (new Set(rooms.map((r) => `${r.roomId}:${r.bed}`)).size !== rooms.length)
+        throw new BookingConflictError("This booking already has that room.");
       if (isActive(before.status)) {
         await assertRoomsFree(tx, { checkIn: move.checkIn, checkOut: move.checkOut, rooms, excludeBookingId: id });
       }
