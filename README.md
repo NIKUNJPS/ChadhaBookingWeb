@@ -65,7 +65,9 @@ Once any key is set, guests see "Your request has been sent to the Dharamshala" 
 - **Timeline** (`/admin/timeline`): tape chart with rooms as rows and 7/14/30 days as columns. Bars run from the middle of the check-in day to the middle of the check-out day, so 10:00 AM turnovers sit end to end. Click an empty day to book that room; click a bar to open it; **drag a bar** to change dates or room, or drop a web request onto a room to assign it. The server re-checks clashes and the bar springs back if the move is refused. Keyboard: focus a bar, then Alt + ←/→ moves it a day, Alt + ↑/↓ moves it to the previous/next room
 - **Arrivals** (`/admin/arrivals`): a day's arrivals and 10:00 AM departures, printable
 - **Rooms** (`/admin/rooms`): edit floor, type, capacity, beds, active flag and notes; per-room occupancy and history; maintenance blocks; option to book bunk rooms per bed
-- **Overview:** booking counts, latest bookings, contact messages and a read-only view of the content files
+- **Dashboard** (`/admin`): today's arrivals and 10:00 AM departures (with balance due), rooms in house now, occupied/free tonight, web requests waiting, tomorrow's arrivals, free rooms tonight as one-tap booking buttons, and a **Needs attention** list (guests past their check-out date, confirmed arrivals that never checked in, unanswered requests whose date has passed)
+- **Reports** (`/admin/reports?year=2026`): occupancy % per month (blocked rooms excluded from what's available), bookings and booked revenue by month of check-in, busiest nights, and where bookings came from — inline SVG charts with a table view, printable
+- **Messages** (`/admin/messages`) from the contact form, and a read-only **Site content** overview (`/admin/content`)
 
 All pages read content through `src/lib/cms.ts`. When a full CMS or database backend is added, only that file changes.
 

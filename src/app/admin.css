@@ -1188,3 +1188,222 @@
   background-position: right 10px center;
   text-overflow: ellipsis;
 }
+
+/* ---- Dashboard ---- */
+.dash-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  margin-bottom: 16px;
+}
+.dash-tiles .admin-stat {
+  color: inherit;
+  border-top: 3px solid var(--gold);
+}
+.dash-tiles .admin-stat:hover {
+  border-color: var(--coffee);
+}
+.dash-tiles .admin-stat small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.dash-tiles .admin-stat.is-alert {
+  border-top-color: var(--maroon);
+  background: #fbf0ef;
+}
+.dash-tiles .admin-stat.is-alert strong {
+  color: var(--maroon);
+}
+.dash-attention {
+  border-left: 4px solid var(--st-requested);
+}
+.dash-cols {
+  display: grid;
+  gap: 0 16px;
+}
+@media (min-width: 900px) {
+  .dash-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.dash-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dash-list li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.dash-room {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--wood);
+  line-height: 1.2;
+}
+.dash-who a {
+  color: var(--maroon);
+  font-weight: 700;
+}
+.dash-who small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.dash-who small a {
+  color: inherit;
+  font-weight: 600;
+}
+.dash-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px;
+}
+.dash-chips a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  border: 1.5px solid rgba(63, 122, 42, 0.45);
+  border-radius: 10px;
+  background: #f1f7ee;
+  color: var(--wood);
+  text-decoration: none;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.1;
+}
+.dash-chips a:hover {
+  border-color: var(--st-confirmed);
+}
+.dash-chips small {
+  font-family: var(--f-body);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.dash-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dash-links li {
+  padding: 7px 0;
+}
+.dash-links a {
+  color: var(--maroon);
+  font-weight: 700;
+}
+.dash-links small {
+  color: var(--muted);
+}
+
+/* ---- Reports & charts ---- */
+.report-grid {
+  display: grid;
+  gap: 0 16px;
+}
+@media (min-width: 1000px) {
+  .report-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.chart {
+  margin: 0;
+}
+.chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.chart-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.chart-base {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.chart-tick,
+.chart-label {
+  fill: var(--muted);
+  font-size: 10.5px;
+  font-family: var(--f-body);
+}
+.chart-mark {
+  fill: var(--maroon);
+}
+.chart-hit {
+  fill: transparent;
+}
+.chart-value {
+  fill: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: var(--f-body);
+  opacity: 0;
+  pointer-events: none;
+}
+.chart-bar.is-peak .chart-value {
+  opacity: 1;
+}
+.chart-bar:hover .chart-value,
+.chart-bar:focus .chart-value {
+  opacity: 1;
+}
+.chart-bar:hover .chart-hit,
+.chart-bar:focus .chart-hit {
+  fill: rgba(201, 164, 92, 0.16);
+}
+.chart:has(.chart-bar:hover, .chart-bar:focus) .chart-bar.is-peak:not(:hover, :focus) .chart-value {
+  opacity: 0;
+}
+.chart-bar:focus {
+  outline: none;
+}
+.chart-bar:focus-visible .chart-hit {
+  stroke: var(--maroon);
+  stroke-width: 2;
+}
+.chart-table summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  margin: 6px 0;
+}
+.report-busy {
+  margin: 0;
+  padding-left: 22px;
+}
+.report-busy li {
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.report-busy li span {
+  float: right;
+  font-weight: 700;
+  color: var(--wood);
+}
+.report-busy a {
+  color: var(--maroon);
+  font-weight: 700;
+}
+
+/* Labels are already in sentence case ("Checked-in"); the site-wide .status capitalises each word. */
+.adm .status {
+  text-transform: none;
+}
+.chart-svg {
+  max-width: 640px;
+}

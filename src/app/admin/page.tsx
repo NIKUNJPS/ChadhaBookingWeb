@@ -1,223 +1,202 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { BOOKING_STATUSES } from "@/types";
-import { bookings, messages, rooms } from "@/lib/booking/store";
-import {
-  getAnnouncements,
-  getFacilities,
-  getGallery,
-  getMandir,
-  getShahStores,
-  getSiteSettings,
-} from "@/lib/cms";
-import { getPaymentProvider } from "@/lib/payments";
-import { Value } from "@/components/ui/Primitives";
-import { STATUS_LABELS } from "@/lib/booking/format";
-import { BookingTable } from "@/components/admin/BookingTable";
+import type { Booking } from "@/types";
+import { admin, messages } from "@/lib/booking/store";
+import { getSiteSettings } from "@/lib/cms";
+import { addDays, todayIST } from "@/lib/booking/validation";
+import { balance, fmtDay, fmtLong, inr, plural, roomsLabel } from "@/lib/booking/format";
+import { roomNight, summarizeNight } from "@/lib/booking/occupancy";
+import { StatusBadge } from "@/components/admin/Status";
 
 // The layout's "%s · Admin" template only applies to child segments, so this page sets it in full.
-export const metadata: Metadata = { title: { absolute: "Overview · Admin" } };
+export const metadata: Metadata = { title: { absolute: "Dashboard · Admin" } };
 
-const TABS = [
-  ["overview", "Overview"],
-  ["messages", "Messages"],
-  ["content", "Content"],
-] as const;
+function MiniList({ rows, empty, extra }: { rows: Booking[]; empty: string; extra?: (b: Booking) => React.ReactNode }) {
+  if (!rows.length) return <p className="field-hint">{empty}</p>;
+  return (
+    <ul className="dash-list">
+      {rows.map((b) => (
+        <li key={b.id}>
+          <span className="dash-room">{b.assignedRooms.length ? roomsLabel(b.assignedRooms) : "—"}</span>
+          <span className="dash-who">
+            <Link href={`/admin/bookings/${b.id}`}>{b.fullName}</Link>
+            <small>
+              {b.guests} guests · <a href={`tel:+91${b.mobile}`}>{b.mobile}</a>
+              {extra ? <> · {extra(b)}</> : null}
+            </small>
+          </span>
+          <StatusBadge status={b.status} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
-/**
- * Admin overview: booking counts, latest bookings, contact messages and a read-only view of
- * the content files. Bookings and rooms are managed under /admin/bookings and /admin/rooms.
- */
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const { tab = "overview" } = await searchParams;
-  const [allBookings, allMessages, settings, units, facilities, gallery, mandir, store, announcements] = await Promise.all([
-    bookings.list(),
+/** Today at a glance: who arrives, who leaves by 10:00 AM, who's in, what's free, what needs attention. */
+export default async function DashboardPage() {
+  const today = todayIST();
+  const tomorrow = addDays(today, 1);
+  const [near, active, requests, blocks, rooms, inbox, settings] = await Promise.all([
+    admin.bookingsBetween(addDays(today, -1), addDays(today, 2)),
+    admin.listBookings({ status: ["confirmed", "checked-in"] }),
+    admin.listBookings({ status: ["requested"] }),
+    admin.listBlocks({ from: today, to: tomorrow }),
+    admin.listRooms(),
     messages.list(),
     getSiteSettings(),
-    rooms.list(),
-    getFacilities({ includeUnconfirmed: true }),
-    getGallery(),
-    getMandir(),
-    getShahStores(),
-    getAnnouncements(),
   ]);
-  const counts = Object.fromEntries(BOOKING_STATUSES.map((s) => [s, allBookings.filter((b) => b.status === s).length]));
-  const payment = getPaymentProvider();
+
+  const arrivals = near.filter((b) => b.checkIn === today && ["requested", "confirmed", "checked-in"].includes(b.status));
+  const arrived = arrivals.filter((b) => b.status === "checked-in").length;
+  const departures = near.filter((b) => b.checkOut === today && ["confirmed", "checked-in", "checked-out"].includes(b.status));
+  const toCheckOut = departures.filter((b) => b.status !== "checked-out").length;
+  const inHouse = active.filter((b) => b.status === "checked-in" && b.checkIn <= today);
+  const inHouseRooms = new Set(inHouse.flatMap((b) => b.assignedRooms.map((r) => r.roomId))).size;
+  const tonight = summarizeNight(today, near, blocks, rooms);
+  const freeTonight = rooms.filter((r) => roomNight(r, today, tonight.staying, blocks).kind === "free");
+  const tomorrowArrivals = near.filter((b) => b.checkIn === tomorrow && ["requested", "confirmed"].includes(b.status));
+
+  const overdue = active.filter((b) => b.status === "checked-in" && b.checkOut < today);
+  const missed = active.filter((b) => b.status === "confirmed" && b.checkIn < today);
+  const staleRequests = requests.filter((b) => b.checkIn < today);
+  const attention = overdue.length + missed.length + staleRequests.length;
+  const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
+  const newMessages = inbox.filter((m) => m.createdAt >= weekAgo).length;
+
+  const tiles = [
+    { label: "Arriving today", value: arrivals.length, sub: arrivals.length ? `${arrived} checked in` : "No arrivals", href: `/admin/arrivals?date=${today}` },
+    { label: `Leaving by ${settings.timings.checkOut}`, value: departures.length, sub: toCheckOut ? `${toCheckOut} still to check out` : "All done", href: `/admin/arrivals?date=${today}` },
+    { label: "In house now", value: inHouseRooms, sub: `${plural(inHouse.length, "booking")} checked in`, href: `/admin/bookings?status=checked-in` },
+    { label: "Occupied tonight", value: `${tonight.occupied}/${tonight.total}`, sub: tonight.blocked ? `${tonight.blocked} blocked` : "rooms", href: `/admin/calendar?day=${today}#day` },
+    { label: "Free tonight", value: tonight.free, sub: "rooms to offer", href: `/admin/timeline` },
+    { label: "Web requests", value: requests.length, sub: requests.length ? "waiting for a reply" : "Inbox clear", href: "/admin/requests", alert: requests.length > 0 },
+    { label: "Arriving tomorrow", value: tomorrowArrivals.length, sub: fmtDay(tomorrow), href: `/admin/arrivals?date=${tomorrow}` },
+  ];
 
   return (
-    <div className="page-plain admin">
-      <div className="container">
-        <header className="admin-head">
-          <div>
-            <p className="eyebrow" style={{ justifyContent: "flex-start" }}>Admin dashboard</p>
-            <h1 className="section-title">{settings.name.short}</h1>
-          </div>
-          <p className="admin-note">Payments: {payment.enabled ? payment.id : "disabled (booking requests only)"}</p>
-        </header>
-
-        <nav className="admin-tabs" aria-label="Admin sections">
-          {TABS.map(([key, label]) => (
-            <Link key={key} href={`/admin?tab=${key}`} aria-current={tab === key ? "page" : undefined}>
-              {label}
-            </Link>
-          ))}
-        </nav>
-
-        {tab === "overview" ? (
-          <section className="admin-grid">
-            <div className="admin-stat card">
-              <span>Total requests</span>
-              <strong>{allBookings.length}</strong>
-            </div>
-            {BOOKING_STATUSES.map((s) => (
-              <Link key={s} href={`/admin/bookings?status=${s}`} className="admin-stat card">
-                <span className={`status status-${s}`}>{STATUS_LABELS[s]}</span>
-                <strong>{counts[s]}</strong>
-              </Link>
-            ))}
-            <div className="admin-stat card">
-              <span>Rooms</span>
-              <strong>{units.length}</strong>
-            </div>
-            <div className="admin-stat card">
-              <span>Messages</span>
-              <strong>{allMessages.length}</strong>
-            </div>
-          </section>
-        ) : null}
-
-        {tab === "overview" ? (
-          <section className="admin-section">
-            <div className="admin-section-head">
-              <h2>Latest bookings</h2>
-              <Link href="/admin/bookings">All bookings →</Link>
-            </div>
-            <BookingTable bookings={allBookings.slice(0, 8)} empty="No booking requests yet." />
-          </section>
-        ) : null}
-
-        {tab === "messages" ? (
-          <section className="admin-section">
-            <h2>Contact messages</h2>
-            <div className="table-wrap">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Received</th>
-                    <th>Name</th>
-                    <th>Mobile</th>
-                    <th>Topic</th>
-                    <th>Message</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {allMessages.map((m) => (
-                    <tr key={m.id}>
-                      <td>{new Date(m.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</td>
-                      <td>
-                        {m.name}
-                        {m.email ? <small>{m.email}</small> : null}
-                      </td>
-                      <td>+91 {m.mobile}</td>
-                      <td>{m.topic ?? "General"}</td>
-                      <td style={{ whiteSpace: "pre-wrap" }}>{m.message}</td>
-                    </tr>
-                  ))}
-                  {allMessages.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="admin-empty">No messages yet.</td>
-                    </tr>
-                  ) : null}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        ) : null}
-
-        {tab === "content" ? (
-          <section className="admin-section admin-content">
-            <p className="admin-note">
-              Content is currently edited in <code>src/content/*.ts</code>. The fields below are what the future editing UI will manage.
-            </p>
-            <div className="admin-cards">
-              <div className="card">
-                <h3>Contact details</h3>
-                <dl>
-                  <dt>Phone</dt>
-                  <dd>{settings.contact.phone}{settings.contact.altPhone ? `, ${settings.contact.altPhone}` : ""}</dd>
-                  <dt>Notifications to</dt>
-                  <dd>{settings.contact.notifyNumbers.map((n) => `+${n}`).join(", ")}</dd>
-                  <dt>WhatsApp</dt>
-                  <dd><Value v={settings.contact.whatsapp || "[not set]"} /></dd>
-                  <dt>Address</dt>
-                  <dd><Value v={settings.contact.address} /></dd>
-                  <dt>Map embed</dt>
-                  <dd>{settings.contact.mapEmbedUrl ? "set" : <Value v="[not set]" />}</dd>
-                </dl>
-              </div>
-              <div className="card">
-                <h3>Guest timings</h3>
-                <dl>
-                  <dt>Check-in</dt>
-                  <dd>{settings.timings.checkIn ?? <Value v="[not set]" />}</dd>
-                  <dt>Check-out</dt>
-                  <dd>{settings.timings.checkOut}</dd>
-                  <dt>Gate closing</dt>
-                  <dd>{settings.timings.gateClosing}</dd>
-                </dl>
-              </div>
-              <div className="card">
-                <h3>Mandir information & timings</h3>
-                <dl>
-                  <dt>Darshan</dt>
-                  <dd><Value v={mandir.darshanTimings} /></dd>
-                  <dt>Aarti</dt>
-                  <dd><Value v={mandir.aartiTimings} /></dd>
-                  <dt>Special events</dt>
-                  <dd><Value v={mandir.specialEvents} /></dd>
-                </dl>
-              </div>
-              <div className="card">
-                <h3>Shah Stores</h3>
-                <dl>
-                  <dt>Timings</dt>
-                  <dd><Value v={store.timings} /></dd>
-                  <dt>Phone</dt>
-                  <dd><Value v={store.phone} /></dd>
-                  <dt>Categories</dt>
-                  <dd>{store.categories.map((c) => c.title).join(", ")}</dd>
-                </dl>
-              </div>
-              <div className="card">
-                <h3>Announcements</h3>
-                <ul>
-                  {announcements.map((a) => (
-                    <li key={a.id}>
-                      <span className={`status ${a.active ? "status-confirmed" : "status-cancelled"}`}>{a.active ? "active" : "off"}</span> {a.kind}: <Value v={a.message} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="card">
-                <h3>Facilities</h3>
-                <ul>
-                  {facilities.map((f) => (
-                    <li key={f.key}>
-                      <span className={`status ${f.confirmed ? "status-confirmed" : "status-pending"}`}>{f.confirmed ? "shown" : "hidden"}</span> {f.title}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="card">
-                <h3>Gallery</h3>
-                <p>
-                  {gallery.items.length} photographs in {gallery.categories.length} categories.
-                </p>
-              </div>
-            </div>
-          </section>
-        ) : null}
+    <>
+      <div className="adm-head">
+        <div>
+          <h1>Namaste 🙏</h1>
+          <p>{fmtLong(today)}</p>
+        </div>
+        <div className="adm-actions">
+          <Link href="/admin/bookings/new?source=walk-in" className="abtn abtn-primary">
+            + Walk-in
+          </Link>
+          <Link href={`/admin/arrivals?date=${today}`} className="abtn">
+            Today’s list (print)
+          </Link>
+        </div>
       </div>
-    </div>
+
+      <div className="admin-grid dash-tiles">
+        {tiles.map((t) => (
+          <Link key={t.label} href={t.href} className={`admin-stat card${t.alert ? " is-alert" : ""}`}>
+            <span>{t.label}</span>
+            <strong>{t.value}</strong>
+            <small>{t.sub}</small>
+          </Link>
+        ))}
+      </div>
+
+      {attention ? (
+        <section className="adm-panel dash-attention" aria-labelledby="att-h">
+          <h2 id="att-h">Needs attention ({attention})</h2>
+          <ul className="dash-list">
+            {overdue.map((b) => (
+              <li key={b.id}>
+                <span className="dash-room">{roomsLabel(b.assignedRooms)}</span>
+                <span className="dash-who">
+                  <Link href={`/admin/bookings/${b.id}`}>{b.fullName}</Link>
+                  <small>Still checked in — was due to leave {fmtDay(b.checkOut)}. Check out or extend the stay.</small>
+                </span>
+                <StatusBadge status={b.status} />
+              </li>
+            ))}
+            {missed.map((b) => (
+              <li key={b.id}>
+                <span className="dash-room">{roomsLabel(b.assignedRooms)}</span>
+                <span className="dash-who">
+                  <Link href={`/admin/bookings/${b.id}`}>{b.fullName}</Link>
+                  <small>Was due {fmtDay(b.checkIn)} — check in, or mark as no-show to free the room.</small>
+                </span>
+                <StatusBadge status={b.status} />
+              </li>
+            ))}
+            {staleRequests.map((b) => (
+              <li key={b.id}>
+                <span className="dash-room">—</span>
+                <span className="dash-who">
+                  <Link href={`/admin/bookings/${b.id}`}>{b.fullName}</Link>
+                  <small>Web request for {fmtDay(b.checkIn)} was never answered — reject or edit the dates.</small>
+                </span>
+                <StatusBadge status={b.status} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <div className="dash-cols">
+        <section className="adm-panel" aria-labelledby="arr-h">
+          <h2 id="arr-h">Arriving today</h2>
+          <MiniList rows={arrivals} empty="No arrivals today." />
+        </section>
+
+        <section className="adm-panel" aria-labelledby="dep-h">
+          <h2 id="dep-h">Leaving today by {settings.timings.checkOut}</h2>
+          <MiniList rows={departures} empty="No departures today." extra={(b) => (balance(b) ? <strong>{inr(balance(b))} due</strong> : "paid")} />
+        </section>
+
+        <section className="adm-panel" aria-labelledby="free-h">
+          <h2 id="free-h">Free tonight ({freeTonight.length})</h2>
+          {freeTonight.length ? (
+            <ul className="dash-chips">
+              {freeTonight.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/admin/bookings/new?room=${r.number}&checkIn=${today}&checkOut=${tomorrow}`} aria-label={`Book room ${r.number} tonight`}>
+                    {r.number}
+                    <small>{r.type === "bunk" ? "Bunk" : `sleeps ${r.capacity}`}</small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="field-hint">Full tonight.</p>
+          )}
+        </section>
+
+        <section className="adm-panel" aria-labelledby="tom-h">
+          <h2 id="tom-h">Arriving tomorrow</h2>
+          <MiniList rows={tomorrowArrivals} empty="No arrivals tomorrow." />
+        </section>
+
+        <section className="adm-panel" aria-labelledby="req-h">
+          <h2 id="req-h">Web requests</h2>
+          <MiniList rows={requests.slice(0, 4)} empty="No requests waiting." extra={(b) => `${fmtDay(b.checkIn)} → ${fmtDay(b.checkOut)}`} />
+          {requests.length ? (
+            <Link href="/admin/requests" className="abtn abtn-sm" style={{ marginTop: 10 }}>
+              Open inbox ({requests.length})
+            </Link>
+          ) : null}
+        </section>
+
+        <section className="adm-panel" aria-labelledby="more-h">
+          <h2 id="more-h">More</h2>
+          <ul className="dash-links">
+            <li>
+              <Link href="/admin/messages">Contact messages</Link> <small>{newMessages ? `${newMessages} this week` : `${inbox.length} in total`}</small>
+            </li>
+            <li>
+              <Link href="/admin/reports">Reports</Link> <small>occupancy, bookings, revenue</small>
+            </li>
+            <li>
+              <Link href="/admin/content">Site content</Link> <small>timings, contact details, announcements</small>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </>
   );
 }

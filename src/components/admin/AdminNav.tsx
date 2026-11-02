@@ -4,13 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ITEMS = [
-  { href: "/admin", label: "Overview", exact: true },
+  { href: "/admin", label: "Dashboard", exact: true },
   { href: "/admin/calendar", label: "Calendar" },
   { href: "/admin/timeline", label: "Timeline" },
   { href: "/admin/bookings", label: "Bookings" },
   { href: "/admin/requests", label: "Web requests", badge: true },
   { href: "/admin/arrivals", label: "Arrivals" },
   { href: "/admin/rooms", label: "Rooms" },
+  { href: "/admin/reports", label: "Reports" },
 ] as const;
 
 /** Horizontal, scrollable admin navigation (thumb-friendly on phones). */
