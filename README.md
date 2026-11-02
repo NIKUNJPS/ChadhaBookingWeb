@@ -60,6 +60,7 @@ Once any key is set, guests see "Your request has been sent to the Dharamshala" 
 
 - **Bookings** (`/admin/bookings`): list with status filter; create/edit form with live room availability (only rooms free for every night are offered), nights and balance calculated automatically, two ID proofs, payment, source and notes
 - **Booking page:** status buttons (Requested → Confirmed → Checked-in → Checked-out, plus Cancelled / No-show; cancelling keeps the record and can be undone), full ID numbers (lists show only the last 4 digits), **Send confirmation** on WhatsApp (opens a prefilled message — nothing is sent automatically), print slip, and the change history
+- **Calendar** (`/admin/calendar`): month grid with rooms occupied per night (x/12), status dots and blocked rooms; tap a day for arrivals, departures and what every room is doing that night. Arrow keys move between days, Page Up/Down change month
 - **Arrivals** (`/admin/arrivals`): a day's arrivals and 10:00 AM departures, printable
 - **Rooms** (`/admin/rooms`): edit floor, type, capacity, beds, active flag and notes; per-room occupancy and history; maintenance blocks; option to book bunk rooms per bed
 - **Overview:** booking counts, latest bookings, contact messages and a read-only view of the content files

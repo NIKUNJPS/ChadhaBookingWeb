@@ -15,7 +15,8 @@ import { Value } from "@/components/ui/Primitives";
 import { STATUS_LABELS } from "@/lib/booking/format";
 import { BookingTable } from "@/components/admin/BookingTable";
 
-export const metadata: Metadata = { title: "Overview", robots: { index: false, follow: false } };
+// The layout's "%s · Admin" template only applies to child segments, so this page sets it in full.
+export const metadata: Metadata = { title: { absolute: "Overview · Admin" } };
 
 const TABS = [
   ["overview", "Overview"],
