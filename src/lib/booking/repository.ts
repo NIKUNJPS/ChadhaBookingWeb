@@ -207,17 +207,11 @@ export interface BookingRepository {
   create(input: BookingRequestInput): Promise<Booking>;
   list(): Promise<Booking[]>;
   get(id: string): Promise<Booking | null>;
-  /** `assignedRoom` is a room number ("" clears the assignment); omitted = unchanged. */
-  updateStatus(id: string, status: BookingStatus, assignedRoom?: string): Promise<Booking | null>;
 }
 
 export interface MessageRepository {
   create(input: Omit<ContactMessage, "id" | "createdAt">): Promise<ContactMessage>;
   list(): Promise<ContactMessage[]>;
-}
-
-export interface RoomRepository {
-  list(): Promise<Room[]>;
 }
 
 export class PgBookingRepository implements BookingRepository {
@@ -269,44 +263,6 @@ export class PgBookingRepository implements BookingRepository {
     const [row] = await db.select().from(B).where(eq(B.id, id));
     return row ? (await withRooms(db, [row]))[0]! : null;
   }
-
-  async updateStatus(id: string, status: BookingStatus, assignedRoom?: string): Promise<Booking | null> {
-    const db = await this.db();
-    return db.transaction(async (tx) => {
-      const [before] = await tx.select().from(B).where(eq(B.id, id)).for("update");
-      if (!before) return null;
-      const beforeRooms = (await assignedRoomsFor(tx, [id])).get(id) ?? [];
-
-      let rooms: RoomRequest[] = beforeRooms.map(({ roomId, bed }) => ({ roomId, bed }));
-      if (assignedRoom !== undefined) {
-        const number = Number.parseInt(assignedRoom, 10);
-        if (!assignedRoom) rooms = [];
-        else {
-          const [room] = await tx.select().from(R).where(eq(R.number, number));
-          if (!room) throw new BookingConflictError(`Room ${assignedRoom} does not exist.`);
-          rooms = [{ roomId: room.id, bed: 0 }];
-        }
-      }
-      if ((ACTIVE_BOOKING_STATUSES as readonly string[]).includes(status)) {
-        await assertRoomsFree(tx, { checkIn: before.checkIn, checkOut: before.checkOut, rooms, excludeBookingId: id });
-      }
-      if (assignedRoom !== undefined) {
-        await tx.delete(BR).where(eq(BR.bookingId, id));
-        if (rooms.length) await tx.insert(BR).values(rooms.map((r) => ({ ...r, bookingId: id })));
-      }
-      const [after] = await tx.update(B).set({ status, updatedAt: new Date() }).where(eq(B.id, id)).returning();
-      const afterRooms = (await assignedRoomsFor(tx, [id])).get(id) ?? [];
-      await writeAudit(tx, {
-        entity: "booking",
-        entityId: id,
-        action: "update",
-        actor: process.env.ADMIN_USER || "admin",
-        before: { status: before.status, rooms: beforeRooms.map((r) => r.roomNumber) },
-        after: { status, rooms: afterRooms.map((r) => r.roomNumber) },
-      });
-      return toBooking(after!, afterRooms);
-    });
-  }
 }
 
 export class PgMessageRepository implements MessageRepository {
@@ -337,13 +293,4 @@ function toMessage(r: typeof M.$inferSelect): ContactMessage {
     message: r.message,
     createdAt: r.createdAt.toISOString(),
   };
-}
-
-export class PgRoomRepository implements RoomRepository {
-  constructor(private db: () => Promise<Db> = getDb) {}
-
-  async list(): Promise<Room[]> {
-    const db = await this.db();
-    return (await db.select().from(R).orderBy(asc(R.number))).map(toRoom);
-  }
 }

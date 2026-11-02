@@ -10,10 +10,8 @@ import { getDb } from "@/lib/db/client";
 import {
   PgBookingRepository,
   PgMessageRepository,
-  PgRoomRepository,
   type BookingRepository,
   type MessageRepository,
-  type RoomRepository,
 } from "./repository";
 import { PgAdminRepository } from "./admin-repository";
 
@@ -23,18 +21,15 @@ export {
   generateBookingReference,
   type BookingRepository,
   type MessageRepository,
-  type RoomRepository,
 } from "./repository";
 
 const g = globalThis as unknown as {
   __bookings?: BookingRepository;
   __messages?: MessageRepository;
-  __rooms?: RoomRepository;
   __admin?: PgAdminRepository;
 };
 export const bookings: BookingRepository = (g.__bookings ??= new PgBookingRepository(getDb, getPaymentProvider));
 export const messages: MessageRepository = (g.__messages ??= new PgMessageRepository());
-export const rooms: RoomRepository = (g.__rooms ??= new PgRoomRepository());
 /** Admin-only operations (bookings CRUD, availability, rooms, blocks, audit). */
 export const admin: PgAdminRepository = (g.__admin ??= new PgAdminRepository());
 

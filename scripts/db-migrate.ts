@@ -1,14 +1,16 @@
 /**
  * Applies the SQL migrations in /drizzle.   npm run db:migrate
  * Safe to run repeatedly (already-applied migrations are skipped). On Vercel, run it as part
- * of the build command: `npm run db:migrate && next build`.
+ * of the build command: `npm run db:migrate && npm run build`.
+ * Uses Neon's direct connection (DATABASE_URL_UNPOOLED, set by the Vercel integration) when
+ * present, since schema changes shouldn't go through the connection pooler.
  */
 import { describeTarget } from "./_env";
 import { getDb, MIGRATIONS_DIR } from "@/lib/db/client";
 
 async function main() {
   console.log(`Migrating ${describeTarget()} …`);
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
   if (url) {
     const [{ Pool, neonConfig }, { drizzle }, { migrate }, { default: ws }] = await Promise.all([
       import("@neondatabase/serverless"),

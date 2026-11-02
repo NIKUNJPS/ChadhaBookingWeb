@@ -2225,44 +2225,8 @@
   margin: 18px 0 8px;
 }
 
-/* --------------------------------- Admin --------------------------------- */
-.admin {
-  padding-bottom: 80px;
-  font-size: 15px;
-}
-.admin-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.admin-note {
-  color: var(--ink-soft);
-  font-size: 14px;
-  margin: 0 0 18px;
-}
-.admin-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 28px;
-}
-.admin-tabs a {
-  padding: 12px 16px;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--ink-soft);
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-}
-.admin-tabs a[aria-current="page"] {
-  color: var(--maroon);
-  border-color: var(--maroon);
-}
+/* ------------------------- Admin (shared pieces) ------------------------- */
+/* The admin's own styles live in admin.css. */
 .admin-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -2289,20 +2253,6 @@
   line-height: 1;
   color: var(--wood);
 }
-.admin-section {
-  margin-bottom: 40px;
-}
-.admin-section h2 {
-  font-size: 1.7rem;
-  margin: 0 0 14px;
-}
-.admin-section-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
 .admin-filter {
   display: flex;
   flex-wrap: wrap;
@@ -2321,65 +2271,6 @@
   background: var(--wood);
   color: var(--cream);
 }
-.table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper);
-  margin-bottom: 28px;
-}
-.admin-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 900px;
-}
-.admin-table th,
-.admin-table td {
-  padding: 12px 14px;
-  text-align: left;
-  vertical-align: top;
-  border-bottom: 1px solid var(--line);
-}
-.admin-table th {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  background: var(--beige-50);
-}
-.admin-table td small {
-  display: block;
-  color: var(--muted);
-  font-size: 12.5px;
-}
-.admin-empty {
-  text-align: center !important;
-  color: var(--muted);
-  padding: 32px !important;
-}
-.admin-status-form {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-.admin-status-form select,
-.admin-status-form button {
-  min-height: 36px;
-  padding: 4px 8px;
-  border-radius: 8px;
-  border: 1px solid var(--line-strong);
-  background: #fff;
-  font-size: 13.5px;
-}
-.admin-status-form button {
-  background: var(--wood);
-  color: var(--cream);
-  border-color: var(--wood);
-  cursor: pointer;
-  font-weight: 700;
-  padding: 4px 14px;
-}
 .status {
   display: inline-block;
   padding: 3px 10px;
@@ -2395,13 +2286,11 @@
   background: #fbefd6;
   color: #7a5310;
 }
-.status-confirmed,
-.status-available {
+.status-confirmed {
   background: #e3f0dc;
   color: #2f5a1f;
 }
-.status-checked-in,
-.status-occupied {
+.status-checked-in {
   background: #dde9f3;
   color: #1f4764;
 }
@@ -2409,9 +2298,7 @@
   background: #ece6f2;
   color: #4b3563;
 }
-.status-cancelled,
-.status-blocked,
-.status-maintenance {
+.status-cancelled {
   background: #f6dfdf;
   color: #7a1f2b;
 }

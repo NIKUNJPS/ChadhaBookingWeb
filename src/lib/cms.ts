@@ -8,7 +8,7 @@
  */
 import "server-only";
 import { announcements, faqs, landmarks, siteSettings } from "@/content/site";
-import { roomTypes, roomUnits } from "@/content/rooms";
+import { roomTypes } from "@/content/rooms";
 import { facilities, mandir, shahStores } from "@/content/premises";
 import { gallery, galleryCategories } from "@/content/gallery";
 import { eventInfo, nearbyWalk, nearbyYatra, sacredEvents, shlokas } from "@/content/devotional";
@@ -41,9 +41,6 @@ export async function getRoomType(slug: string) {
   return roomTypes.find((r) => r.slug === slug) ?? null;
 }
 
-export async function getRoomUnits() {
-  return roomUnits;
-}
 
 export async function getFacilities({ includeUnconfirmed = false } = {}) {
   return includeUnconfirmed ? facilities : facilities.filter((f) => f.confirmed);

@@ -7,7 +7,7 @@
  *
  * Do not publish prices or capacities until confirmed by the owner.
  */
-import type { Amenity, RoomType, RoomUnit } from "@/types";
+import type { Amenity, RoomType } from "@/types";
 import { images } from "./images";
 
 export const amenities = {
@@ -94,16 +94,3 @@ export const roomTypes: RoomType[] = [
     bookable: true,
   },
 ];
-
-/**
- * Physical room inventory for the admin dashboard.
- * Numbers/floors are placeholders — replace with the actual room numbering.
- */
-export const roomUnits: RoomUnit[] = Array.from({ length: 11 }, (_, i) => ({
-  id: `room-${i + 1}`,
-  number: `[Room ${String(i + 1).padStart(2, "0")}]`,
-  typeSlug: "guest-room",
-  floor: "[Add floor]",
-  status: "available",
-  price: null,
-}));

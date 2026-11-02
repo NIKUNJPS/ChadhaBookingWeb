@@ -77,8 +77,10 @@ All bookings, rooms, maintenance blocks, contact messages and the audit log live
 
 | Env var | Purpose |
 |---|---|
-| `DATABASE_URL` | Postgres connection string (Neon on Vercel). Empty in local development = embedded database in `.data/pglite`. |
+| `DATABASE_URL` | Postgres connection string (Neon on Vercel, pooled). Empty in local development = embedded database in `.data/pglite`. |
+| `DATABASE_URL_UNPOOLED` | Optional direct connection used only by `npm run db:migrate` (the Neon integration sets it). |
 | `ADMIN_USER` / `ADMIN_PASSWORD` | Login for `/admin` (browser password prompt). Admin is disabled while `ADMIN_PASSWORD` is empty. |
+| `ALLOW_LOCAL_DB=1` | Local testing only: lets `next start` use the embedded database. Never set it on Vercel. |
 
 **Local development**
 
@@ -91,14 +93,17 @@ npm run dev
 
 The embedded database can only be opened by one process, so stop `npm run dev` before running a `db:` script.
 
-**Production (Vercel)**
+**Production (Vercel) — checklist**
 
-1. Vercel → project → *Storage* → add **Neon Postgres** and connect it to the project (sets `DATABASE_URL`).
-2. Set `ADMIN_USER` and a strong `ADMIN_PASSWORD`.
-3. Build command: `npm run db:migrate && next build`, so every deploy applies new migrations.
-4. If any bookings exist in an old `.data` folder, run `DATABASE_URL=… npm run db:import` once from your computer.
+1. Vercel → project → **Storage** → *Create* → **Neon (Postgres)** → connect it to this project for Production, Preview and Development. This sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`. Pick the region closest to India (e.g. Singapore / `ap-southeast-1`).
+2. Vercel → **Settings → Environment Variables**: set `ADMIN_USER` and a long, unique `ADMIN_PASSWORD` (Production; use a different one for Preview).
+3. Vercel → **Settings → Build & Deployment → Build Command**: `npm run db:migrate && npm run build`, so every deploy applies new migrations before the site goes live. (If a build ever fails with `Can't resolve '@vercel/turbopack-next/internal/font/google/font'`, an intermittent Next.js Turbopack bug, redeploy — or switch the build command to `npm run db:migrate && npm run build:webpack`.)
+4. Redeploy, open `https://<your-domain>/admin`, and log in. The 12 rooms are already there; set their floors and capacities under **Rooms**.
+5. Bookings made on the live site before this change were never stored on Vercel (its disk is read-only), so there is nothing to import there. Bookings saved on a computer in `.data/*.json` can be copied once with `DATABASE_URL=<neon url> npm run db:import`.
+6. Do **not** run `npm run db:seed` against the live database — it refuses unless forced, because it creates fictitious bookings.
+7. Optional: keep `BOOKING_WEBHOOK_URL` / CallMeBot keys as before — notifications still go out for every web request.
 
-**Logging in:** open `/admin`; the browser asks for the user name and password above.
+**Logging in:** open `/admin`; the browser asks for the user name and password above. On a phone, add the page to the home screen for one-tap access. To log out, close the browser (Basic Auth has no log-out button).
 
 **Rooms:** 1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15 are created by migration `drizzle/0001_seed_rooms.sql` (room 15 as the 8-bed bunk room). Floor, type, capacity and notes are edited in the admin.
 

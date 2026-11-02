@@ -13,7 +13,8 @@
     "db:migrate": "tsx scripts/db-migrate.ts",
     "db:import": "tsx scripts/db-import-json.ts",
     "db:seed": "tsx scripts/db-seed-sample.ts",
-    "db:smoke": "node scripts/smoke-booking-api.mjs"
+    "db:smoke": "node scripts/smoke-booking-api.mjs",
+    "build:webpack": "next build --webpack"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.14",

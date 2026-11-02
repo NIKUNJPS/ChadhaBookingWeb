@@ -73,8 +73,6 @@ export interface SiteSettings {
 /* Rooms & availability                                                */
 /* ------------------------------------------------------------------ */
 
-export type RoomStatus = "available" | "occupied" | "maintenance" | "blocked";
-
 export interface Amenity {
   key: string;
   label: string;
@@ -98,17 +96,6 @@ export interface RoomType {
   /** Short label on the room card photo, e.g. "11 Rooms". */
   badge: Bilingual;
   bookable: boolean;
-}
-
-/** A physical room in the inventory (admin). */
-export interface RoomUnit {
-  id: string;
-  number: string;
-  typeSlug: string;
-  floor: string;
-  status: RoomStatus;
-  price: number | null;
-  notes?: string;
 }
 
 /* ------------------------------------------------------------------ */
