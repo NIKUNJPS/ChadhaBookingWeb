@@ -1,23 +1,44 @@
 import Link from "next/link";
 import type { Booking } from "@/types";
 import { balance, fmtDay, inr, maskId, nights, roomsLabel } from "@/lib/booking/format";
+import type { SortKey } from "@/lib/booking/filters";
 import { StatusBadge } from "./Status";
 
+export interface TableSort {
+  key: SortKey;
+  dir: "asc" | "desc";
+  /** Link that sorts by `key` (toggling direction when it is already the sort key). */
+  href: (key: SortKey) => string;
+}
+
+function Th({ label, k, sort }: { label: string; k?: SortKey; sort?: TableSort }) {
+  if (!k || !sort) return <th scope="col">{label}</th>;
+  const active = sort.key === k;
+  return (
+    <th scope="col" aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}>
+      <Link href={sort.href(k)} className="adm-sort">
+        {label}
+        <span aria-hidden="true">{active ? (sort.dir === "asc" ? " ▲" : " ▼") : " ↕"}</span>
+      </Link>
+    </th>
+  );
+}
+
 /** Booking list (ID numbers masked). Becomes stacked cards on phones. */
-export function BookingTable({ bookings, empty = "No bookings." }: { bookings: Booking[]; empty?: string }) {
+export function BookingTable({ bookings, empty = "No bookings.", sort }: { bookings: Booking[]; empty?: string; sort?: TableSort }) {
   return (
     <div className="adm-table-wrap">
       <table className="adm-table stack">
         <thead>
           <tr>
-            <th scope="col">Booking</th>
-            <th scope="col">Guest</th>
-            <th scope="col">Stay</th>
-            <th scope="col">Room</th>
-            <th scope="col">Guests</th>
-            <th scope="col">ID</th>
-            <th scope="col">Balance</th>
-            <th scope="col">Status</th>
+            <Th label="Booking" k="created" sort={sort} />
+            <Th label="Guest" k="name" sort={sort} />
+            <Th label="Stay" k="checkIn" sort={sort} />
+            <Th label="Room" />
+            <Th label="Guests" />
+            <Th label="ID" />
+            <Th label="Balance" k="balance" sort={sort} />
+            <Th label="Status" />
           </tr>
         </thead>
         <tbody>

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { BOOKING_STATUSES, type BookingStatus } from "@/types";
 import { admin, BookingConflictError, type AdminSettings, type RoomAvailability } from "@/lib/booking/store";
-import { validateAdminBooking, type AdminBookingInput } from "@/lib/booking/admin-validation";
+import { parseRoomValue, validateAdminBooking, type AdminBookingInput } from "@/lib/booking/admin-validation";
 import type { FieldErrors } from "@/lib/booking/validation";
 import { requireAdmin } from "@/lib/admin-session";
 
@@ -95,4 +95,24 @@ export async function moveBookingAction(input: MoveInput): Promise<ActionResult>
   }
   revalidatePath("/admin", "layout");
   return { ok: true };
+}
+
+/** Inbox: assign the ticked rooms to a web request and confirm it in one transaction. */
+export async function confirmRequestAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  const id = String(fd.get("id") ?? "");
+  const rooms = fd
+    .getAll("rooms")
+    .map((v) => parseRoomValue(String(v)))
+    .filter((r) => r !== null);
+  if (!id) return { ok: false, message: "Unknown request." };
+  if (!rooms.length) return { ok: false, message: "Tick at least one room." };
+  try {
+    await admin.assignAndConfirm(id, rooms, actor);
+  } catch (err) {
+    if (err instanceof BookingConflictError) return { ok: false, message: err.message };
+    throw err;
+  }
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/bookings/${id}?saved=confirmed`);
 }

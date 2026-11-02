@@ -54,7 +54,7 @@ export default async function BookingPage({
       </p>
       {saved ? (
         <p className="adm-alert adm-alert-ok no-print" role="status">
-          Booking saved.
+          {saved === "confirmed" ? "Request confirmed. Send the guest the WhatsApp confirmation below." : "Booking saved."}
         </p>
       ) : null}
 

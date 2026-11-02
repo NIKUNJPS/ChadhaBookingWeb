@@ -3,7 +3,7 @@
  * maintenance blocks, settings and the audit log. All writes that affect room occupancy
  * run in a transaction through `assertRoomsFree` (see repository.ts).
  */
-import { and, asc, desc, eq, gt, inArray, lt } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, ilike, inArray, lt, lte, or, sql, type SQL } from "drizzle-orm";
 import {
   ACTIVE_BOOKING_STATUSES,
   type AuditEntry,
@@ -15,6 +15,7 @@ import {
 } from "@/types";
 import { getDb, schema, type Db, type Tx } from "@/lib/db/client";
 import type { AdminBookingInput } from "./admin-validation";
+import type { BookingFilters } from "./filters";
 import {
   assertRoomsFree,
   BookingConflictError,
@@ -90,6 +91,53 @@ export class PgAdminRepository {
       .where(opts.status?.length ? inArray(B.status, opts.status) : undefined)
       .orderBy(desc(B.checkIn), desc(B.createdAt));
     return bookingsWithRooms(db, rows);
+  }
+
+  /** Bookings list: search (name, phone, reference, room number), filters, sorting and paging. */
+  async searchBookings(f: BookingFilters, page: { limit: number; offset: number }): Promise<{ rows: Booking[]; total: number }> {
+    const db = await this.db();
+    const conds: (SQL | undefined)[] = [];
+
+    if (f.q) {
+      // Escape LIKE wildcards so "%" or "_" in a search are matched literally.
+      const like = `%${f.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+      const digits = f.q.replace(/\D/g, "");
+      const options: (SQL | undefined)[] = [ilike(B.fullName, like), ilike(B.id, like)];
+      if (digits.length >= 3) options.push(ilike(B.mobile, `%${digits}%`), ilike(B.altMobile, `%${digits}%`));
+      if (/^\d{1,3}$/.test(f.q)) {
+        options.push(
+          inArray(
+            B.id,
+            db.select({ id: BR.bookingId }).from(BR).innerJoin(R, eq(R.id, BR.roomId)).where(eq(R.number, Number(f.q))),
+          ),
+        );
+      }
+      conds.push(or(...options));
+    }
+    if (f.status === "active") conds.push(inArray(B.status, [...ACTIVE_BOOKING_STATUSES]));
+    else if (f.status) conds.push(eq(B.status, f.status));
+    if (f.from) conds.push(gt(B.checkOut, f.from));
+    if (f.to) conds.push(lte(B.checkIn, f.to));
+    if (f.room !== null) {
+      conds.push(
+        inArray(B.id, db.select({ id: BR.bookingId }).from(BR).innerJoin(R, eq(R.id, BR.roomId)).where(eq(R.number, f.room))),
+      );
+    }
+    const where = and(...conds);
+
+    const column = {
+      checkIn: B.checkIn,
+      created: B.createdAt,
+      name: sql`lower(${B.fullName})`,
+      balance: sql`${B.amount} - ${B.advance}`,
+    }[f.sort];
+    const order = f.dir === "asc" ? asc(column) : desc(column);
+
+    const [rows, [{ total } = { total: 0 }]] = await Promise.all([
+      db.select().from(B).where(where).orderBy(order, desc(B.createdAt)).limit(page.limit).offset(page.offset),
+      db.select({ total: count() }).from(B).where(where),
+    ]);
+    return { rows: await bookingsWithRooms(db, rows), total: Number(total) };
   }
 
   /** Bookings whose stay touches [from, to) — for calendars, arrivals and occupancy. */

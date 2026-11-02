@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import "../admin.css";
 import { admin } from "@/lib/booking/store";
@@ -34,9 +33,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </Link>
         </div>
       </header>
-      <Suspense fallback={<nav className="adm-nav" aria-label="Admin" />}>
-        <AdminNav requests={requests} />
-      </Suspense>
+      <AdminNav requests={requests} />
       <main id="adm-main" className="adm-main" tabIndex={-1}>
         {children}
       </main>
