@@ -1,0 +1,638 @@
+/* ==========================================================================
+   Admin — booking management. Same palette as the public site, denser layout,
+   built for a phone first. Loaded only by src/app/admin/layout.tsx.
+   ========================================================================== */
+
+.adm {
+  --adm-gutter: 16px;
+  --st-requested: #b7791f;
+  --st-confirmed: #3f7a2a;
+  --st-checked-in: #2a6496;
+  --st-checked-out: #6b4f8a;
+  --st-cancelled: #a3242f;
+  --st-no-show: #7a6a5e;
+  --st-blocked: #5c5c5c;
+  min-height: 100vh;
+  background: var(--cream);
+  font-size: 15px;
+}
+@media (min-width: 768px) {
+  .adm {
+    --adm-gutter: 28px;
+  }
+}
+
+.adm-skip {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 100;
+  background: var(--paper);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+}
+.adm-skip:focus {
+  left: 8px;
+}
+
+/* ---- Top bar & navigation ---- */
+.adm-top {
+  background: var(--wood-900);
+  color: var(--cream);
+  border-bottom: 2px solid var(--gold);
+}
+.adm-top-inner {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 10px var(--adm-gutter);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.adm-brand {
+  color: var(--cream);
+  text-decoration: none;
+  font-family: var(--f-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.1;
+  margin-right: auto;
+}
+.adm-brand small {
+  display: block;
+  font-family: var(--f-body);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+.adm-top a.adm-top-link {
+  color: var(--gold-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.adm-nav {
+  background: var(--wood);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.adm-nav ul {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 calc(var(--adm-gutter) - 8px);
+  list-style: none;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.adm-nav a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 12px;
+  color: var(--beige);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 13.5px;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+.adm-nav a:hover {
+  color: var(--cream);
+}
+.adm-nav a[aria-current="page"] {
+  color: var(--cream);
+  border-bottom-color: var(--gold);
+}
+.adm-nav a:focus-visible {
+  outline-color: var(--gold);
+  outline-offset: -3px;
+}
+.adm-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--maroon);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.adm-main {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 20px var(--adm-gutter) 80px;
+}
+.adm-main:focus {
+  outline: none;
+}
+/* The old overview page uses .page-plain, which reserves space for the public header. */
+.adm .page-plain {
+  padding-top: 0;
+}
+.adm .page-plain .container {
+  padding: 0;
+}
+
+/* ---- Page header ---- */
+.adm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.adm-head h1 {
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  margin: 0;
+}
+.adm-head p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+}
+.adm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ---- Buttons (compact versions of the site buttons) ---- */
+.abtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--wood);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.abtn:hover {
+  border-color: var(--coffee);
+}
+.abtn-primary {
+  background: var(--maroon);
+  border-color: var(--maroon);
+  color: #fff;
+}
+.abtn-primary:hover {
+  background: var(--maroon-700);
+}
+.abtn-dark {
+  background: var(--wood);
+  border-color: var(--wood);
+  color: var(--cream);
+}
+.abtn-wa {
+  background: #1f7a4d;
+  border-color: #1f7a4d;
+  color: #fff;
+}
+.abtn-danger {
+  color: var(--st-cancelled);
+  border-color: rgba(163, 36, 47, 0.4);
+}
+.abtn-sm {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.abtn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.adm-top .abtn-primary {
+  border-color: var(--gold);
+}
+
+/* ---- Alerts ---- */
+.adm-alert {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  margin: 0 0 16px;
+  font-weight: 600;
+  border: 1px solid;
+}
+.adm-alert-error {
+  background: #fdf0ef;
+  border-color: rgba(163, 36, 47, 0.35);
+  color: #8b1d27;
+}
+.adm-alert-ok {
+  background: #eef6ea;
+  border-color: rgba(63, 122, 42, 0.35);
+  color: #2f5a1f;
+}
+
+/* ---- Panels ---- */
+.adm-panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+@media (min-width: 768px) {
+  .adm-panel {
+    padding: 22px;
+  }
+}
+.adm-panel h2 {
+  font-size: 1.35rem;
+  margin: 0 0 12px;
+}
+.adm-cols {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  .adm-cols {
+    grid-template-columns: 1.4fr 1fr;
+    align-items: start;
+  }
+}
+
+/* ---- Definition lists ---- */
+.adm-dl {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+.adm-dl dt {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-top: 2px;
+}
+.adm-dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Tables (become cards on phones) ---- */
+.adm-table-wrap {
+  overflow-x: auto;
+}
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+.adm-table th,
+.adm-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.adm-table th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  background: var(--beige-50);
+  white-space: nowrap;
+}
+.adm-table td small {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.adm-table a {
+  color: var(--maroon);
+  font-weight: 700;
+}
+.adm-table tr.is-muted td {
+  opacity: 0.6;
+}
+.adm-empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 28px 12px;
+}
+@media (max-width: 720px) {
+  .adm-table.stack thead {
+    display: none;
+  }
+  .adm-table.stack,
+  .adm-table.stack tbody,
+  .adm-table.stack tr,
+  .adm-table.stack td {
+    display: block;
+  }
+  .adm-table.stack tr {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    padding: 6px 0;
+  }
+  .adm-table.stack td {
+    border: 0;
+    padding: 4px 12px 4px 112px;
+    position: relative;
+    min-height: 26px;
+  }
+  .adm-table.stack td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 12px;
+    top: 6px;
+    width: 92px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    padding-top: 2px;
+  }
+  .adm-table.stack td[data-label=""] {
+    padding-left: 12px;
+  }
+  .adm-table.stack td[data-label=""]::before {
+    display: none;
+  }
+}
+
+/* ---- Status legend ---- */
+.adm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.adm-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.adm-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  background: var(--st, var(--muted));
+}
+.st-requested { --st: var(--st-requested); }
+.st-confirmed { --st: var(--st-confirmed); }
+.st-checked-in { --st: var(--st-checked-in); }
+.st-checked-out { --st: var(--st-checked-out); }
+.st-cancelled { --st: var(--st-cancelled); }
+.st-no-show { --st: var(--st-no-show); }
+.st-blocked { --st: var(--st-blocked); }
+
+/* ---- Forms ---- */
+.adm-form fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  padding: 14px 16px 18px;
+  margin: 0 0 16px;
+  min-width: 0;
+}
+.adm-form legend {
+  font-family: var(--f-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--wood);
+  padding: 0 6px;
+}
+.adm-form .form-grid {
+  gap: 14px;
+}
+@media (max-width: 600px) {
+  .adm-form .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.adm-form .input {
+  min-height: 48px;
+  padding: 10px 12px;
+  font-size: 16px;
+}
+.adm-form textarea.input {
+  min-height: 90px;
+}
+.adm-form .field label {
+  font-size: 12px;
+}
+.adm-calc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 12px;
+  font-weight: 700;
+  color: var(--wood);
+}
+.adm-calc span {
+  color: var(--muted);
+  font-weight: 600;
+}
+.adm-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0;
+  background: linear-gradient(to top, var(--cream) 70%, transparent);
+}
+
+/* Room picker */
+.adm-rooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+}
+.adm-room {
+  position: relative;
+}
+.adm-room input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.adm-room span {
+  display: block;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: #fff;
+  line-height: 1.25;
+}
+.adm-room strong {
+  display: block;
+  font-size: 1.05rem;
+  color: var(--wood);
+}
+.adm-room small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.adm-room input:checked + span {
+  border-color: var(--st-confirmed);
+  background: #eef6ea;
+  box-shadow: inset 0 0 0 1px var(--st-confirmed);
+}
+.adm-room input:focus-visible + span {
+  outline: 2px solid var(--maroon);
+  outline-offset: 2px;
+}
+.adm-room.is-conflict span {
+  border-color: var(--st-cancelled);
+  background: #fdf0ef;
+}
+.adm-unavail {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.adm-unavail li {
+  padding: 3px 0;
+}
+.adm-unavail strong {
+  color: var(--wood);
+}
+
+/* ---- History ---- */
+.adm-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+.adm-history li {
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.adm-history time {
+  color: var(--muted);
+  font-size: 12.5px;
+  display: block;
+}
+.adm-history ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--ink-soft);
+}
+
+/* ---- Rooms screen ---- */
+.adm-room-card form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+@media (min-width: 900px) {
+  .adm-room-card form {
+    grid-template-columns: 70px 1fr 1fr 90px 90px 1.6fr auto auto;
+  }
+}
+.adm-room-card .field label {
+  font-size: 11px;
+}
+.adm-room-card .input {
+  min-height: 42px;
+  padding: 8px 10px;
+  font-size: 15px;
+}
+.adm .admin-filter a {
+  text-transform: none;
+}
+@media (max-width: 899px) {
+  .adm-room-num {
+    grid-column: 1 / -1;
+  }
+}
+.adm-room-num {
+  font-family: var(--f-display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--maroon);
+  text-decoration: none;
+  line-height: 1;
+}
+.adm-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  font-weight: 600;
+}
+.adm-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--maroon);
+}
+
+/* ---- Print ---- */
+.adm .print-only {
+  display: none !important;
+}
+@media print {
+  .adm {
+    background: #fff;
+  }
+  .adm-top,
+  .adm-nav,
+  .no-print,
+  .adm-form-actions {
+    display: none !important;
+  }
+  .adm .print-only {
+    display: block !important;
+  }
+  .adm th.print-only,
+  .adm td.print-only {
+    display: table-cell !important;
+  }
+  .adm-main {
+    padding: 0;
+    max-width: none;
+  }
+  .adm-panel {
+    box-shadow: none;
+    border-color: #999;
+    break-inside: avoid;
+  }
+  .adm-table th {
+    background: #eee;
+  }
+  .adm-table.stack thead {
+    display: table-header-group;
+  }
+  .adm a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

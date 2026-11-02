@@ -4,7 +4,7 @@ Next.js 16 · TypeScript · no UI framework. Static pages, a small amount of Jav
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev        # http://localhost:3000 (uses webpack: Turbopack dev currently fails on next/font/google here)
 npm run build && npm start
 ```
 
@@ -56,11 +56,13 @@ Once any key is set, guests see "Your request has been sent to the Dharamshala" 
 
 ## Admin
 
-`/admin` is protected by HTTP Basic Auth (`ADMIN_USER` / `ADMIN_PASSWORD`) and is disabled when no password is set. Current features:
+`/admin` is protected by HTTP Basic Auth (`ADMIN_USER` / `ADMIN_PASSWORD`) and is disabled when no password is set. It has its own phone-friendly layout (no public header/footer). Every server action re-checks the login.
 
-- **Bookings:** status workflow (Requested → Confirmed → Checked-in → Checked-out, plus Cancelled / No-show) and room assignment
-- **Rooms & availability**, **Guests**, **Messages**
-- **Content overview:** contact details, timings, mandir info, store, announcements, facilities, gallery
+- **Bookings** (`/admin/bookings`): list with status filter; create/edit form with live room availability (only rooms free for every night are offered), nights and balance calculated automatically, two ID proofs, payment, source and notes
+- **Booking page:** status buttons (Requested → Confirmed → Checked-in → Checked-out, plus Cancelled / No-show; cancelling keeps the record and can be undone), full ID numbers (lists show only the last 4 digits), **Send confirmation** on WhatsApp (opens a prefilled message — nothing is sent automatically), print slip, and the change history
+- **Arrivals** (`/admin/arrivals`): a day's arrivals and 10:00 AM departures, printable
+- **Rooms** (`/admin/rooms`): edit floor, type, capacity, beds, active flag and notes; per-room occupancy and history; maintenance blocks; option to book bunk rooms per bed
+- **Overview:** booking counts, latest bookings, contact messages and a read-only view of the content files
 
 All pages read content through `src/lib/cms.ts`. When a full CMS or database backend is added, only that file changes.
 

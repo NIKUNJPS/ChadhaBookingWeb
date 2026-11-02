@@ -17,6 +17,7 @@ import {
   type BookingStatus,
   type ContactMessage,
   type Room,
+  type RoomRequest,
 } from "@/types";
 import { getDb, schema, type Db, type Tx } from "@/lib/db/client";
 
@@ -42,11 +43,7 @@ export class BookingConflictError extends Error {
   override name = "BookingConflictError";
 }
 
-export interface RoomRequest {
-  roomId: number;
-  /** 0 = whole room, 1..n = a single bunk bed. */
-  bed: number;
-}
+export type { RoomRequest };
 
 const shortDate = (iso: string) =>
   new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
@@ -57,7 +54,7 @@ const shortDate = (iso: string) =>
  */
 export async function assertRoomsFree(
   tx: Tx,
-  p: { checkIn: string; checkOut: string; rooms: RoomRequest[]; excludeBookingId?: string },
+  p: { checkIn: string; checkOut: string; rooms: RoomRequest[]; excludeBookingId?: string; includeBlocks?: boolean },
 ): Promise<void> {
   if (p.rooms.length === 0) return;
   const ids = [...new Set(p.rooms.map((r) => r.roomId))];
@@ -97,6 +94,7 @@ export async function assertRoomsFree(
     }
   }
 
+  if (p.includeBlocks === false) return;
   const blocks = await tx
     .select()
     .from(RB)
@@ -125,7 +123,7 @@ export async function writeAudit(
 /* Mapping                                                             */
 /* ------------------------------------------------------------------ */
 
-type BookingRow = typeof B.$inferSelect;
+export type BookingRow = typeof B.$inferSelect;
 type RoomRow = typeof R.$inferSelect;
 
 export function toRoom(r: RoomRow): Room {
@@ -139,6 +137,10 @@ export function toRoom(r: RoomRow): Room {
     active: r.active,
     notes: r.notes,
   };
+}
+
+export async function bookingsWithRooms(db: Db | Tx, rows: BookingRow[]): Promise<Booking[]> {
+  return withRooms(db, rows);
 }
 
 export function toBooking(r: BookingRow, assignedRooms: AssignedRoom[]): Booking {

@@ -146,11 +146,37 @@ export const ACTIVE_BOOKING_STATUSES = ["requested", "confirmed", "checked-in"] 
 export const BOOKING_SOURCES = ["website", "phone", "walk-in"] as const;
 export type BookingSource = (typeof BOOKING_SOURCES)[number];
 
-/** A room (or one bunk bed in it) assigned to a booking. bed 0 = the whole room. */
-export interface AssignedRoom {
+/** A room (or one bunk bed in it) to assign. bed 0 = the whole room, 1..n = one bunk bed. */
+export interface RoomRequest {
+  roomId: number;
+  bed: number;
+}
+
+/** A room (or one bunk bed in it) assigned to a booking. */
+export interface AssignedRoom extends RoomRequest {
+  roomNumber: number;
+}
+
+/** A maintenance / out-of-service block for the nights [startDate, endDate). */
+export interface RoomBlock {
+  id: number;
   roomId: number;
   roomNumber: number;
-  bed: number;
+  startDate: string;
+  endDate: string;
+  reason: string;
+}
+
+/** One row of the audit log (admin only). */
+export interface AuditEntry {
+  id: number;
+  entity: string;
+  entityId: string;
+  action: string;
+  actor: string;
+  at: string;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
 }
 
 export interface BookingRequestInput {

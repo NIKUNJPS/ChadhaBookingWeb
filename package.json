@@ -4,7 +4,7 @@
   "private": true,
   "description": "Website for Shree Ganeshdas Gopaldas Chadha Dharamshala, Nashik",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",

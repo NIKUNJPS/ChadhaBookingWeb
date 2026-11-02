@@ -3,14 +3,7 @@ import { Cormorant_Garamond, Manrope, Noto_Sans_Devanagari, Noto_Serif_Devanagar
 import "./globals.css";
 import "./sections.css";
 import "./devotional.css";
-import { Header } from "@/components/layout/Header";
-import { Footer, MobileActionBar } from "@/components/layout/Footer";
-import { MotionProvider } from "@/components/layout/MotionProvider";
-import { PeacockTransition } from "@/components/layout/PeacockTransition";
-import { JsonLd } from "@/components/ui/Primitives";
-import { getActiveAnnouncement, getSiteSettings } from "@/lib/cms";
-import { phoneHref } from "@/lib/placeholders";
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, siteJsonLd } from "@/lib/seo";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site-url";
 
 const display = Cormorant_Garamond({
@@ -113,9 +106,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [settings, announcement] = await Promise.all([getSiteSettings(), getActiveAnnouncement()]);
-
+/** Root document only. Public pages get their header/footer from (site)/layout.tsx; /admin has its own shell. */
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en-IN"
@@ -126,24 +118,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Enables reveal animations only when JS runs — content is always visible without JS. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
-      <body>
-        <Header
-          nameEn={settings.name.en}
-          nameHi={settings.name.hi}
-          phoneHref={phoneHref(settings.contact)}
-          announcement={announcement}
-          checkOut={settings.timings.checkOut}
-          gateClosing={settings.timings.gateClosing}
-        />
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
-        <Footer settings={settings} />
-        <MobileActionBar settings={settings} />
-        <MotionProvider />
-        <PeacockTransition />
-        <JsonLd data={siteJsonLd(settings)} />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

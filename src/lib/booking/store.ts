@@ -15,7 +15,9 @@ import {
   type MessageRepository,
   type RoomRepository,
 } from "./repository";
+import { PgAdminRepository } from "./admin-repository";
 
+export type { RoomAvailability, AdminSettings, RoomUpdate } from "./admin-repository";
 export {
   BookingConflictError,
   generateBookingReference,
@@ -24,10 +26,17 @@ export {
   type RoomRepository,
 } from "./repository";
 
-const g = globalThis as unknown as { __bookings?: BookingRepository; __messages?: MessageRepository; __rooms?: RoomRepository };
+const g = globalThis as unknown as {
+  __bookings?: BookingRepository;
+  __messages?: MessageRepository;
+  __rooms?: RoomRepository;
+  __admin?: PgAdminRepository;
+};
 export const bookings: BookingRepository = (g.__bookings ??= new PgBookingRepository(getDb, getPaymentProvider));
 export const messages: MessageRepository = (g.__messages ??= new PgMessageRepository());
 export const rooms: RoomRepository = (g.__rooms ??= new PgRoomRepository());
+/** Admin-only operations (bookings CRUD, availability, rooms, blocks, audit). */
+export const admin: PgAdminRepository = (g.__admin ??= new PgAdminRepository());
 
 /** Best-effort forward of a record to an external webhook (never blocks the guest). */
 export async function forwardToWebhook(url: string | undefined, payload: unknown) {
