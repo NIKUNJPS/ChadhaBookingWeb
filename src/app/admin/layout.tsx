@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-/** Admin shell (no public header/footer). Every /admin route is behind Basic Auth (src/proxy.ts). */
+/** Admin shell (no public header/footer). Every /admin route needs the private link (src/proxy.ts). */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const requests = (await admin.listBookings({ status: ["requested"] })).length;
 
@@ -31,6 +31,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/" className="adm-top-link">
             Site
           </Link>
+          {/* Plain link: a full request so the cookie is cleared server-side. */}
+          <a href="/admin/lock" className="adm-top-link" title="Forget this device — the private link is needed to open the admin again">
+            Lock
+          </a>
         </div>
       </header>
       <AdminNav requests={requests} />

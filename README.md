@@ -56,7 +56,7 @@ Once any key is set, guests see "Your request has been sent to the Dharamshala" 
 
 ## Admin
 
-`/admin` is protected by HTTP Basic Auth (`ADMIN_USER` / `ADMIN_PASSWORD`) and is disabled when no password is set. It has its own phone-friendly layout (no public header/footer). Every server action re-checks the login.
+`/admin` opens with the owner's **private link** — no username or password. Open `/admin?key=<ADMIN_KEY>` once on each phone or computer; the browser remembers it for a year (an HttpOnly cookie holding a hash of the key) and the key is removed from the address bar. Without the link, every `/admin` address shows the normal "page not found". **Lock** (top right) forgets the current device; changing `ADMIN_KEY` signs out every device. The admin is switched off while `ADMIN_KEY` is empty. It has its own phone-friendly layout (no public header/footer), and every server action re-checks access.
 
 - **Web requests** (`/admin/requests`, with a badge in the menu): requests from the public form, soonest check-in first, each with the rooms free for its dates right beside it — tick rooms → **Assign & confirm**, or **Reject** (kept as Cancelled)
 - **Bookings** (`/admin/bookings`): search by name, phone, reference or room number; filter by status, room and dates; sort by check-in, date received, name or balance; **Export CSV** downloads the same selection (ID numbers show only the last 4 digits); create/edit form with live room availability (only rooms free for every night are offered), nights and balance calculated automatically, two ID proofs, payment, source and notes
@@ -80,7 +80,7 @@ All bookings, rooms, maintenance blocks, contact messages and the audit log live
 | `DATABASE_URL` | Postgres connection string (Neon on Vercel, pooled). Empty in local development = embedded database in `.data/pglite`. |
 | `DATABASE_URL_UNPOOLED` | Optional direct connection used only by `npm run db:migrate` (the Neon integration sets it). |
 | `DB_DRIVER` | Optional: `neon` or `pg`. By default Neon hosts (`*.neon.tech`) use Neon's serverless driver (best on Vercel) and every other Postgres uses node-postgres. `render.yaml` sets `pg`, which suits a long-running server. |
-| `ADMIN_USER` / `ADMIN_PASSWORD` | Login for `/admin` (browser password prompt). Admin is disabled while `ADMIN_PASSWORD` is empty. |
+| `ADMIN_KEY` | Secret in the private admin link `/admin?key=…`. Long and random (`node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`). Admin is off while empty. |
 | `ALLOW_LOCAL_DB=1` | Local testing only: lets `next start` use the embedded database. Never set it on Vercel. |
 
 **Local development**
@@ -97,7 +97,7 @@ The embedded database can only be opened by one process, so stop `npm run dev` b
 **Production (Vercel) — checklist**
 
 1. Vercel → project → **Storage** → *Create* → **Neon (Postgres)** → connect it to this project for Production, Preview and Development. This sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`. Pick the region closest to India (e.g. Singapore / `ap-southeast-1`).
-2. Vercel → **Settings → Environment Variables**: set `ADMIN_USER` and a long, unique `ADMIN_PASSWORD` (Production; use a different one for Preview).
+2. Vercel → **Settings → Environment Variables**: set a long, random `ADMIN_KEY` (Production; use a different one for Preview).
 3. Vercel → **Settings → Build & Deployment → Build Command**: `npm run db:migrate && npm run build`, so every deploy applies new migrations before the site goes live. (If a build ever fails with `Can't resolve '@vercel/turbopack-next/internal/font/google/font'`, an intermittent Next.js Turbopack bug, redeploy — or switch the build command to `npm run db:migrate && npm run build:webpack`.)
 4. Redeploy, open `https://<your-domain>/admin`, and log in. The 12 rooms are already there; set their floors and capacities under **Rooms**.
 5. Bookings made on the live site before this change were never stored on Vercel (its disk is read-only), so there is nothing to import there. Bookings saved on a computer in `.data/*.json` can be copied once with `DATABASE_URL=<neon url> npm run db:import`.
@@ -111,9 +111,9 @@ The embedded database can only be opened by one process, so stop `npm run dev` b
 1. **Database (Neon):** sign up at [neon.tech](https://neon.tech) (free plan) → *Create project* → region **Asia Pacific (Singapore)** → open **Connect** and copy the connection string (`postgresql://…neon.tech/neondb?sslmode=require…`). Changing `sslmode=require` to `sslmode=verify-full` keeps the same security and silences a warning in the logs.
 2. Push the repository to GitHub (the Blueprint deploys the `main` branch).
 3. **Render:** dashboard → **New → Blueprint** → connect GitHub and pick the repository. Every item it lists should say *Free*; if Render asks for a card, the Blueprint isn't the free one — cancel and check `render.yaml`.
-4. Render asks for the secret values: paste the Neon string as **`DATABASE_URL`**, enter a long, unique **`ADMIN_PASSWORD`**, and leave the notification keys empty (they can be added later under the service → **Environment**).
+4. Render asks for the secret values: paste the Neon string as **`DATABASE_URL`** and leave the notification keys empty (they can be added later under the service → **Environment**). Render generates **`ADMIN_KEY`** itself.
 5. Click **Apply**. Render builds the site and starts it with `npm run db:migrate && npm run start`, so the tables and the 12 rooms are created on the first start (migrations are skipped when already applied). Every push to `main` redeploys.
-6. Open `https://<service>.onrender.com/admin` and log in as `admin`. `/api/health` returns `{"ok":true}` when the site reaches the database.
+6. Copy `ADMIN_KEY` from the service → **Environment** and open `https://<service>.onrender.com/admin?key=<ADMIN_KEY>` — bookmark it or keep it in a password manager. `/api/health` returns `{"ok":true}` when the site reaches the database.
 7. Custom domain (free): service → **Settings → Custom Domains** → add `www.ggctrust.in` and follow the DNS steps. If the domain changes, update `NEXT_PUBLIC_SITE_URL` and redeploy.
 
 What "free" means here:
@@ -124,7 +124,7 @@ What "free" means here:
 - If a build fails with `Can't resolve '@vercel/turbopack-next/internal/font/google/font'` (an intermittent Next.js Turbopack bug), redeploy, or change the build command to `npm ci && npm run build:webpack`.
 - One-time import of old JSON bookings: run `DATABASE_URL=<neon string> npm run db:import` on your computer.
 
-**Logging in:** open `/admin`; the browser asks for the user name and password above. On a phone, add the page to the home screen for one-tap access. To log out, close the browser (Basic Auth has no log-out button).
+**Opening the admin:** use the private link `/admin?key=<ADMIN_KEY>` once per device; after that plain `/admin` works on that device. On a phone, add the admin page to the home screen for one-tap access. Keep the link private — anyone who has it can open the admin. Use **Lock** on a shared device; if the link leaks, change `ADMIN_KEY` (every device then needs the new link).
 
 **Rooms:** 1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15 are created by migration `drizzle/0001_seed_rooms.sql` (room 15 as the 8-bed bunk room). Floor, type, capacity and notes are edited in the admin.
 

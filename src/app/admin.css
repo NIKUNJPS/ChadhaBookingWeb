@@ -555,7 +555,7 @@
 }
 @media (min-width: 900px) {
   .adm-room-card form {
-    grid-template-columns: 70px 1fr 1fr 90px 90px 1.6fr auto auto;
+    grid-template-columns: 70px 1fr 1fr 90px 1.6fr auto auto;
   }
 }
 .adm-room-card .field label {

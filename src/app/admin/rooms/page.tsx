@@ -19,8 +19,7 @@ export default async function RoomsPage() {
         <div>
           <h1>Rooms</h1>
           <p>
-            {active.length} active of {rooms.length} · sleeps {active.reduce((s, r) => s + r.capacity, 0)} in total. Tap a room number for
-            its history.
+            {active.length} active of {rooms.length}. Tap a room number for its history.
           </p>
         </div>
       </div>

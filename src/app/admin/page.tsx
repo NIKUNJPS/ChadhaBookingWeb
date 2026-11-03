@@ -157,7 +157,7 @@ export default async function DashboardPage() {
                 <li key={r.id}>
                   <Link href={`/admin/bookings/new?room=${r.number}&checkIn=${today}&checkOut=${tomorrow}`} aria-label={`Book room ${r.number} tonight`}>
                     {r.number}
-                    <small>{r.type === "bunk" ? "Bunk" : `sleeps ${r.capacity}`}</small>
+                    <small>{r.floor || (r.type === "bunk" ? "Bunk beds" : "Family")}</small>
                   </Link>
                 </li>
               ))}

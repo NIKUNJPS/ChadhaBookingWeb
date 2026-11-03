@@ -96,10 +96,6 @@ export function BookingForm({
   // Room picker data
   const selected = rooms.map((r) => parseRoomValue(r)).filter((r) => r !== null);
   const perBed = avail?.settings.bunkPerBed ?? false;
-  const capacity = selected.reduce((sum, r) => {
-    const room = avail?.rooms.find((a) => a.room.id === r.roomId)?.room;
-    return sum + (r.bed > 0 ? 1 : (room?.capacity ?? 0));
-  }, 0);
   const amount = Number(v.amount) || 0;
   const advance = Number(v.advance) || 0;
 
@@ -158,7 +154,7 @@ export function BookingForm({
                     value: whole,
                     title: `Room ${a.room.number}`,
                     sub: a.free
-                      ? `${a.room.type === "bunk" ? `Bunk · ${a.room.beds} beds` : "Family"} · sleeps ${a.room.capacity}${a.room.floor ? ` · ${a.room.floor}` : ""}`
+                      ? `${a.room.type === "bunk" ? "Bunk beds" : "Family room"}${a.room.floor ? ` · ${a.room.floor}` : ""}`
                       : `Not free: ${a.reason}`,
                     ok: a.free,
                   });
@@ -185,8 +181,7 @@ export function BookingForm({
             <p className="adm-calc" aria-live="polite">
               {selected.length ? (
                 <>
-                  {plural(selected.length, selected.some((r) => r.bed > 0) ? "place" : "room")} selected · sleeps {capacity}
-                  {Number(v.guests) > capacity ? <span>— fewer places than guests ({v.guests})</span> : null}
+                  {plural(selected.length, selected.some((r) => r.bed > 0) ? "place" : "room")} selected
                 </>
               ) : (
                 <span>No room selected{v.status === "requested" ? " (fine for a request)" : ""}.</span>

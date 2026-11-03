@@ -21,7 +21,6 @@ export interface TimelineRoom {
   id: number;
   number: number;
   type: "family" | "bunk";
-  capacity: number;
   active: boolean;
 }
 export interface TimelineBlock {

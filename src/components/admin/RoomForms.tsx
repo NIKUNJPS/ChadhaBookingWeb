@@ -31,10 +31,8 @@ export function RoomRow({ room }: { room: Room }) {
           <label htmlFor={id("floor")}>Floor</label>
           <input id={id("floor")} name="floor" className="input" defaultValue={room.floor} placeholder="e.g. Ground" />
         </div>
-        <div className="field">
-          <label htmlFor={id("capacity")}>Sleeps</label>
-          <input id={id("capacity")} name="capacity" type="number" min={0} max={100} inputMode="numeric" className="input" defaultValue={room.capacity} />
-        </div>
+        {/* Capacity isn't shown in the admin (decided per group of guests); keep the stored value. */}
+        <input type="hidden" name="capacity" value={room.capacity} />
         <div className="field">
           <label htmlFor={id("beds")}>Beds</label>
           <input

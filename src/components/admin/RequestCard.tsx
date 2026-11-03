@@ -28,23 +28,21 @@ export function RequestCard({
   const toggle = (v: string) => setPicked((p) => (p.includes(v) ? p.filter((x) => x !== v) : [...p, v]));
 
   const options = availability.flatMap((a) => {
-    const out: { value: string; title: string; sub: string; capacity: number }[] = [];
+    const out: { value: string; title: string; sub: string }[] = [];
     if (a.free) {
       out.push({
         value: roomValue({ roomId: a.room.id, bed: 0 }),
         title: `Room ${a.room.number}`,
-        sub: `${a.room.type === "bunk" ? "Bunk" : "Family"} · sleeps ${a.room.capacity}`,
-        capacity: a.room.capacity,
+        sub: `${a.room.type === "bunk" ? "Bunk beds" : "Family room"}${a.room.floor ? ` · ${a.room.floor}` : ""}`,
       });
     }
     if (perBed && a.room.type === "bunk") {
       for (const bed of a.freeBeds) {
-        out.push({ value: roomValue({ roomId: a.room.id, bed }), title: `Room ${a.room.number} · bed ${bed}`, sub: "Bunk bed", capacity: 1 });
+        out.push({ value: roomValue({ roomId: a.room.id, bed }), title: `Room ${a.room.number} · bed ${bed}`, sub: "Bunk bed" });
       }
     }
     return out;
   });
-  const capacity = options.filter((o) => picked.includes(o.value)).reduce((s, o) => s + o.capacity, 0);
   const unavailable = availability.filter((a) => !a.free && !(perBed && a.freeBeds.length));
   const titleId = `req-${b.id}`;
   const error = (!confirmState.ok && confirmState.message) || (!rejectState.ok && rejectState.message);
@@ -123,8 +121,7 @@ export function RequestCard({
           <p className="adm-calc" aria-live="polite">
             {picked.length ? (
               <>
-                {plural(picked.length, "place")} ticked · sleeps {capacity}
-                {capacity < b.guests ? <span>— fewer places than guests</span> : null}
+                {plural(picked.length, "place")} ticked
               </>
             ) : (
               <span>Tick the room(s) to give this guest.</span>

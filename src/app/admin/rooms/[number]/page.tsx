@@ -46,7 +46,7 @@ export default async function RoomHistoryPage({ params }: { params: Promise<{ nu
         <div>
           <h1>Room {room.number}</h1>
           <p>
-            {room.type === "bunk" ? `Bunk-bed room · ${room.beds} beds` : "Family room"} · sleeps {room.capacity}
+            {room.type === "bunk" ? `Bunk-bed room · ${room.beds} beds` : "Family room"}
             {room.floor ? ` · ${room.floor}` : ""}
             {room.active ? "" : " · inactive"}
           </p>

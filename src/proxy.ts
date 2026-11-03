@@ -1,20 +1,41 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isAdminAuthorized } from "@/lib/admin-auth";
+import { ADMIN_COOKIE, ADMIN_COOKIE_MAX_AGE, adminCookieValue, adminKeyConfigured, isAdminCookie, isAdminKey } from "@/lib/admin-auth";
+
+/** The site's ordinary 404 page, so /admin looks like any other missing page to strangers. */
+const notFound = (req: NextRequest) => NextResponse.rewrite(new URL("/__not-found", req.url), { status: 404 });
 
 /**
- * Protects /admin with HTTP Basic Auth (ADMIN_USER / ADMIN_PASSWORD env vars).
- * If ADMIN_PASSWORD is not set, the admin area is disabled entirely.
- * Replace with full authentication (e.g. Auth.js) when the complete admin backend is built.
+ * Guards /admin with the owner's private link (see src/lib/admin-auth.ts).
+ *  • /admin…?key=<ADMIN_KEY> → remember this browser (cookie) and reload without the key.
+ *  • a remembered browser → allowed.
+ *  • anything else → page not found.
  */
-export function proxy(req: NextRequest) {
-  if (!process.env.ADMIN_PASSWORD) {
-    return new NextResponse("Admin is not configured. Set ADMIN_PASSWORD in the environment.", { status: 404 });
+export async function proxy(req: NextRequest) {
+  if (!adminKeyConfigured()) return notFound(req);
+
+  const key = req.nextUrl.searchParams.get("key");
+  if (key !== null) {
+    if (!isAdminKey(key)) return notFound(req);
+    // Behind Render/Vercel the app itself sees http://; the visitor's real address is in the
+    // forwarded headers. (The proxy only accepts absolute redirect URLs.)
+    const proto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || req.nextUrl.protocol.replace(":", "");
+    const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || req.nextUrl.host;
+    const clean = new URL(`${req.nextUrl.pathname}${req.nextUrl.search}`, `${proto}://${host}`);
+    clean.searchParams.delete("key");
+    const res = NextResponse.redirect(clean, 303);
+    res.cookies.set(ADMIN_COOKIE, (await adminCookieValue())!, {
+      httpOnly: true,
+      secure: proto === "https",
+      sameSite: "lax",
+      path: "/admin",
+      maxAge: ADMIN_COOKIE_MAX_AGE,
+    });
+    res.headers.set("Referrer-Policy", "no-referrer");
+    return res;
   }
-  if (isAdminAuthorized(req.headers.get("authorization"))) return NextResponse.next();
-  return new NextResponse("Authentication required", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="Dharamshala Admin", charset="UTF-8"' },
-  });
+
+  if (await isAdminCookie(req.cookies.get(ADMIN_COOKIE)?.value)) return NextResponse.next();
+  return notFound(req);
 }
 
 export const config = { matcher: ["/admin/:path*", "/admin"] };

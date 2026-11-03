@@ -73,7 +73,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
         start={start}
         days={days}
         today={today}
-        rooms={rooms.map(({ id, number, type, capacity, active }) => ({ id, number, type, capacity, active }))}
+        rooms={rooms.map(({ id, number, type, active }) => ({ id, number, type, active }))}
         bookings={bookings.map((b) => ({
           id: b.id,
           fullName: b.fullName,
