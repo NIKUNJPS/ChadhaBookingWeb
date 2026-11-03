@@ -122,7 +122,13 @@ What "free" means here:
 - If a build fails with `Can't resolve '@vercel/turbopack-next/internal/font/google/font'` (an intermittent Next.js Turbopack bug), redeploy, or change the build command to `npm ci && npm run build:webpack`.
 - One-time import of old JSON bookings: run `DATABASE_URL=<neon string> npm run db:import` on your computer.
 
-**Opening the admin:** go to `/admin`. On a phone, add it to the home screen for one-tap access.
+**Opening the admin:** go to `/admin`. Admin pages have their own web-app manifest (`/admin/manifest.webmanifest`, start page `/admin`, name "Chadha Admin"), so a home-screen shortcut made from any admin page opens the admin, not the public site:
+
+- **Android (Chrome):** open `/admin` → ⋮ menu → **Add to Home screen** (or **Install app**). Long-press the icon for quick links: New booking, Web requests, Calendar, Today's arrivals.
+- **iPhone (Safari):** open `/admin` → Share → **Add to Home Screen**.
+- **Computer (Chrome / Edge):** open `/admin` → ⋮ menu → **Cast, save and share → Install page as app** (or **Create shortcut**).
+
+If an old shortcut still opens the public site, delete it and create it again from an admin page.
 
 **Rooms:** 1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15 are created by migration `drizzle/0001_seed_rooms.sql` (room 15 as the 8-bed bunk room). Floor, type, capacity and notes are edited in the admin.
 

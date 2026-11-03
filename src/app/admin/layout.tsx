@@ -7,6 +7,10 @@ import { AdminNav } from "@/components/admin/AdminNav";
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s · Admin" },
   robots: { index: false, follow: false },
+  // Home-screen shortcut / installed app opens the admin, not the public site.
+  manifest: "/admin/manifest.webmanifest",
+  applicationName: "Chadha Admin",
+  appleWebApp: { capable: true, title: "Chadha Admin", statusBarStyle: "black-translucent" },
 };
 export const dynamic = "force-dynamic";
 
