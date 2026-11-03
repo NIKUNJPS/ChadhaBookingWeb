@@ -1,0 +1,62 @@
+# Render Blueprint — Shree Ganeshdas Gopaldas Chadha Dharamshala website + booking admin.
+#
+# Render → New → Blueprint → pick this repository. Render creates the Postgres database and
+# the web service below, then asks for the values marked `sync: false`.
+# Spec: https://render.com/docs/blueprint-spec
+#
+# Plans: the database is deliberately NOT on the free plan — free Render Postgres expires after
+# 30 days and is then deleted with all bookings, and it has no backups. The web service uses
+# the smallest paid plan so it doesn't sleep (a free service takes about a minute to wake up).
+
+databases:
+  - name: chadha-db
+    plan: 0.1c-256mb
+    region: singapore # closest Render region to Nashik
+    databaseName: chadha
+    user: chadha
+    postgresMajorVersion: "17"
+    # No outside access: only services in this Render account/region can connect.
+    # To run `npm run db:import` from your computer, temporarily add your IP here
+    # (or in the dashboard under the database → Networking).
+    ipAllowList: []
+
+services:
+  - type: web
+    name: chadha-dharamshala
+    runtime: node
+    plan: 0.5c-512mb
+    region: singapore # must match the database for the internal connection
+    branch: main
+    buildCommand: npm ci && npm run build
+    # Applies new database migrations before each release goes live; if a migration fails,
+    # the previous version keeps running. (On the free plan, move this into startCommand:
+    # `npm run db:migrate && npm run start`.)
+    preDeployCommand: npm run db:migrate
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: chadha-db
+          property: connectionString
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://www.ggctrust.in
+      - key: ADMIN_USER
+        value: admin
+      # Asked for when the Blueprint is created. Use a long, unique password.
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: PAYMENT_PROVIDER
+        value: none
+      # Optional notifications / forwarding — leave empty if not used (see README).
+      - key: CALLMEBOT_APIKEYS
+        sync: false
+      - key: FAST2SMS_API_KEY
+        sync: false
+      - key: BOOKING_WEBHOOK_URL
+        sync: false
+      - key: CONTACT_WEBHOOK_URL
+        sync: false

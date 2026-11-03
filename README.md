@@ -79,6 +79,7 @@ All bookings, rooms, maintenance blocks, contact messages and the audit log live
 |---|---|
 | `DATABASE_URL` | Postgres connection string (Neon on Vercel, pooled). Empty in local development = embedded database in `.data/pglite`. |
 | `DATABASE_URL_UNPOOLED` | Optional direct connection used only by `npm run db:migrate` (the Neon integration sets it). |
+| `DB_DRIVER` | Optional: `neon` or `pg`. By default Neon hosts (`*.neon.tech`) use Neon's serverless driver and every other Postgres (Render, self-hosted) uses node-postgres. |
 | `ADMIN_USER` / `ADMIN_PASSWORD` | Login for `/admin` (browser password prompt). Admin is disabled while `ADMIN_PASSWORD` is empty. |
 | `ALLOW_LOCAL_DB=1` | Local testing only: lets `next start` use the embedded database. Never set it on Vercel. |
 
@@ -102,6 +103,24 @@ The embedded database can only be opened by one process, so stop `npm run dev` b
 5. Bookings made on the live site before this change were never stored on Vercel (its disk is read-only), so there is nothing to import there. Bookings saved on a computer in `.data/*.json` can be copied once with `DATABASE_URL=<neon url> npm run db:import`.
 6. Do **not** run `npm run db:seed` against the live database — it refuses unless forced, because it creates fictitious bookings.
 7. Optional: keep `BOOKING_WEBHOOK_URL` / CallMeBot keys as before — notifications still go out for every web request.
+
+**Deploying on Render instead (Blueprint)**
+
+`render.yaml` in the repository root describes everything: a **Render Postgres** database and the **web service**, both in the Singapore region (closest to Nashik). It is validated against Render's Blueprint schema.
+
+1. Push the repository to GitHub (the Blueprint deploys the `main` branch).
+2. Render dashboard → **New → Blueprint** → connect GitHub and pick the repository → Render reads `render.yaml`.
+3. Render asks for the values marked secret: enter a long, unique **`ADMIN_PASSWORD`**. The notification keys (`CALLMEBOT_APIKEYS`, `FAST2SMS_API_KEY`, webhook URLs) can be left empty and added later under the service → **Environment**.
+4. Click **Apply**. Render creates the database, builds the site (`npm ci && npm run build`), applies the migrations (`npm run db:migrate`, the pre-deploy step — creates the tables and the 12 rooms) and starts it (`npm run start`). Every later push to `main` redeploys; a failed migration keeps the previous version running.
+5. Open `https://<service>.onrender.com/admin` and log in as `admin`. `/api/health` returns `{"ok":true}` when the site can reach the database; Render uses it to check each deploy.
+6. Custom domain: service → **Settings → Custom Domains** → add `www.ggctrust.in` and follow the DNS instructions. If the domain changes, update `NEXT_PUBLIC_SITE_URL` (used for canonical URLs, sitemap and Open Graph) and redeploy.
+
+Notes:
+
+- **Plans:** the database uses the smallest paid plan (`0.1c-256mb`) on purpose. Free Render Postgres expires after 30 days and is then deleted together with all bookings, and it has no backups. The web service uses the smallest paid plan (`0.5c-512mb`); a free one sleeps after 15 minutes idle and takes about a minute to wake. Check Render's pricing page for current costs.
+- **Database access:** `ipAllowList: []` means only Render services can reach the database. To run `npm run db:import` or a manual backup from your computer, temporarily add your IP under the database → **Networking**, use the database's *External* connection URL with `?sslmode=require`, then remove the IP again.
+- **Backups:** paid Render Postgres has point-in-time recovery; you can also export from the database page. Bookings are also exportable as CSV from `/admin/bookings`.
+- If a build fails with `Can't resolve '@vercel/turbopack-next/internal/font/google/font'` (an intermittent Next.js Turbopack bug), redeploy, or change the build command to `npm ci && npm run build:webpack`.
 
 **Logging in:** open `/admin`; the browser asks for the user name and password above. On a phone, add the page to the home screen for one-tap access. To log out, close the browser (Basic Auth has no log-out button).
 
