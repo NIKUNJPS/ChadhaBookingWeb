@@ -6,7 +6,7 @@ import { BOOKING_STATUSES, type BookingStatus } from "@/types";
 import { admin, BookingConflictError, type AdminSettings, type RoomAvailability } from "@/lib/booking/store";
 import { parseRoomValue, validateAdminBooking, type AdminBookingInput } from "@/lib/booking/admin-validation";
 import type { FieldErrors } from "@/lib/booking/validation";
-import { requireAdmin } from "@/lib/admin-session";
+import { adminActor } from "@/lib/admin-actor";
 
 export interface BookingFormState {
   message?: string;
@@ -20,7 +20,7 @@ export interface ActionResult {
 
 /** Create (no `id` field) or update a booking from the admin form. */
 export async function saveBookingAction(_prev: BookingFormState, fd: FormData): Promise<BookingFormState> {
-  const actor = await requireAdmin();
+  const actor = await adminActor();
   const id = String(fd.get("id") ?? "") || undefined;
   const raw = Object.fromEntries([...fd.entries()].filter(([k]) => k !== "rooms" && !k.startsWith("$")));
   const result = validateAdminBooking({ ...raw, rooms: fd.getAll("rooms").map(String) });
@@ -39,7 +39,7 @@ export async function saveBookingAction(_prev: BookingFormState, fd: FormData): 
 
 /** Status buttons on the booking page. */
 export async function changeStatusAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await adminActor();
   const id = String(fd.get("id") ?? "");
   const status = String(fd.get("status") ?? "") as BookingStatus;
   if (!id || !BOOKING_STATUSES.includes(status)) return { ok: false, message: "Invalid status change." };
@@ -59,7 +59,6 @@ export async function availabilityAction(
   checkOut: string,
   excludeBookingId?: string,
 ): Promise<{ rooms: RoomAvailability[]; settings: AdminSettings } | null> {
-  await requireAdmin();
   const iso = /^\d{4}-\d{2}-\d{2}$/;
   if (!iso.test(checkIn) || !iso.test(checkOut) || checkOut <= checkIn) return null;
   const [rooms, settings] = await Promise.all([admin.availability(checkIn, checkOut, excludeBookingId), admin.getSettings()]);
@@ -78,7 +77,7 @@ export interface MoveInput {
 
 /** Timeline drag / keyboard move. The overlap check runs in the same transaction as the update. */
 export async function moveBookingAction(input: MoveInput): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await adminActor();
   const iso = /^\d{4}-\d{2}-\d{2}$/;
   const okRoom = (v: number | undefined) => v === undefined || Number.isInteger(v);
   if (!input.id || !iso.test(input.checkIn) || !iso.test(input.checkOut) || input.checkOut <= input.checkIn || !okRoom(input.fromRoomId) || !okRoom(input.toRoomId))
@@ -99,7 +98,7 @@ export async function moveBookingAction(input: MoveInput): Promise<ActionResult>
 
 /** Inbox: assign the ticked rooms to a web request and confirm it in one transaction. */
 export async function confirmRequestAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await adminActor();
   const id = String(fd.get("id") ?? "");
   const rooms = fd
     .getAll("rooms")

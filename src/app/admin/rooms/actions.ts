@@ -2,14 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { admin, BookingConflictError } from "@/lib/booking/store";
-import { requireAdmin } from "@/lib/admin-session";
+import { adminActor } from "@/lib/admin-actor";
 import type { ActionResult } from "@/app/admin/bookings/actions";
 
 const isIso = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 const int = (v: FormDataEntryValue | null) => Number(String(v ?? "").trim() || "NaN");
 
 export async function updateRoomAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await adminActor();
   const id = int(fd.get("id"));
   const type = fd.get("type") === "bunk" ? "bunk" : "family";
   const capacity = int(fd.get("capacity"));
@@ -39,7 +39,7 @@ export async function updateRoomAction(_prev: ActionResult, fd: FormData): Promi
 }
 
 export async function addBlockAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await adminActor();
   const roomId = int(fd.get("roomId"));
   const startDate = String(fd.get("startDate") ?? "");
   const endDate = String(fd.get("endDate") ?? "");
@@ -57,14 +57,14 @@ export async function addBlockAction(_prev: ActionResult, fd: FormData): Promise
 }
 
 export async function removeBlockAction(fd: FormData): Promise<void> {
-  const actor = await requireAdmin();
+  const actor = await adminActor();
   const id = int(fd.get("id"));
   if (Number.isInteger(id)) await admin.removeBlock(id, actor);
   revalidatePath("/admin", "layout");
 }
 
 export async function setBunkPerBedAction(fd: FormData): Promise<void> {
-  const actor = await requireAdmin();
+  const actor = await adminActor();
   await admin.setSetting("bunkPerBed", fd.get("bunkPerBed") === "on", actor);
   revalidatePath("/admin", "layout");
 }

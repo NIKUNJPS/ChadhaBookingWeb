@@ -1,5 +1,4 @@
 import { admin } from "@/lib/booking/store";
-import { requireAdmin } from "@/lib/admin-session";
 import { parseFilters } from "@/lib/booking/filters";
 import { balance, maskId, nights, PAYMENT_MODES, roomsLabel, SOURCE_LABELS, STATUS_LABELS } from "@/lib/booking/format";
 import { todayIST } from "@/lib/booking/validation";
@@ -17,11 +16,6 @@ function cell(v: string | number): string {
 
 /** GET /admin/bookings/export?…same filters as the list… → bookings CSV (ID numbers masked). */
 export async function GET(req: Request) {
-  try {
-    await requireAdmin();
-  } catch {
-    return new Response("Authentication required", { status: 401 });
-  }
   const f = parseFilters(Object.fromEntries(new URL(req.url).searchParams));
   const { rows } = await admin.searchBookings({ ...f, page: 1 }, { limit: MAX_ROWS, offset: 0 });
 
