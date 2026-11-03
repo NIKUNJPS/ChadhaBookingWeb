@@ -1,47 +1,42 @@
 # Render Blueprint — Shree Ganeshdas Gopaldas Chadha Dharamshala website + booking admin.
+# FREE setup: no card needed on Render or Neon.
 #
-# Render → New → Blueprint → pick this repository. Render creates the Postgres database and
-# the web service below, then asks for the values marked `sync: false`.
+#   • Website: Render free web service.
+#   • Database: a free Neon Postgres (https://neon.tech). Render's own free Postgres is deleted
+#     30 days after creation (together with every booking), so it is not used here.
+#
+# Steps (details in README → "Deploying on Render (free)"):
+#   1. Create a free Neon project (region: Asia Pacific / Singapore) and copy its connection string.
+#   2. Render → New → Blueprint → pick this repository.
+#   3. Paste the Neon connection string as DATABASE_URL and choose an ADMIN_PASSWORD.
+#
+# Free-plan limits to know: the site sleeps after 15 minutes without visitors and takes about
+# a minute to wake up on the next visit; Render may restart it at any time. Bookings are safe —
+# they live in Neon, not on Render.
 # Spec: https://render.com/docs/blueprint-spec
-#
-# Plans: the database is deliberately NOT on the free plan — free Render Postgres expires after
-# 30 days and is then deleted with all bookings, and it has no backups. The web service uses
-# the smallest paid plan so it doesn't sleep (a free service takes about a minute to wake up).
-
-databases:
-  - name: chadha-db
-    plan: 0.1c-256mb
-    region: singapore # closest Render region to Nashik
-    databaseName: chadha
-    user: chadha
-    postgresMajorVersion: "17"
-    # No outside access: only services in this Render account/region can connect.
-    # To run `npm run db:import` from your computer, temporarily add your IP here
-    # (or in the dashboard under the database → Networking).
-    ipAllowList: []
 
 services:
   - type: web
     name: chadha-dharamshala
     runtime: node
-    plan: 0.5c-512mb
-    region: singapore # must match the database for the internal connection
+    plan: free
+    region: singapore # closest Render region to Nashik
     branch: main
     buildCommand: npm ci && npm run build
-    # Applies new database migrations before each release goes live; if a migration fails,
-    # the previous version keeps running. (On the free plan, move this into startCommand:
-    # `npm run db:migrate && npm run start`.)
-    preDeployCommand: npm run db:migrate
-    startCommand: npm run start
+    # Free services have no pre-deploy step, so migrations run at start-up. They are safe to
+    # repeat (already-applied ones are skipped) and the site doesn't start if one fails.
+    startCommand: npm run db:migrate && npm run start
     healthCheckPath: /api/health
     autoDeployTrigger: commit
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # Paste the Neon connection string (postgresql://…neon.tech/neondb?sslmode=require).
       - key: DATABASE_URL
-        fromDatabase:
-          name: chadha-db
-          property: connectionString
+        sync: false
+      # Plain TCP connection (node-postgres) suits a long-running server like Render.
+      - key: DB_DRIVER
+        value: pg
       - key: NEXT_PUBLIC_SITE_URL
         value: https://www.ggctrust.in
       - key: ADMIN_USER
