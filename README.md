@@ -58,13 +58,7 @@ Once any key is set, guests see "Your request has been sent to the Dharamshala" 
 
 Sent automatically, once each, between 8:00 AM and 9:00 PM India time (`src/lib/reminders.ts`):
 
-- **To the owners** (98224 19165 · 70577 00566) through CallMeBot / Fast2SMS above — for confirmed bookings and for requests still waiting for an answer (marked "Still a REQUEST"). If the guest couldn't be messaged automatically, the owner's message has a one-tap link that opens WhatsApp with the reminder ready to forward to the guest.
-- **To the guest's own WhatsApp** — only once the booking is confirmed. CallMeBot can't message guests, so this uses Meta's official **WhatsApp Cloud API**:
-  1. [developers.facebook.com](https://developers.facebook.com) → create an app → add **WhatsApp** → register the Dharamshala's sending number. Copy the **Phone number ID** and create a **permanent access token** (Business settings → System users).
-  2. WhatsApp Manager → **Message templates** → new **Utility** template, e.g. name `stay_reminder`, language English, body:
-     `🙏 Jai Shree Krishna {{1}}. Reminder: your stay at Chadha Dharamshala, Nashik is {{2}} — check-in {{3}}. Booking ref {{4}}. Check-out 10:00 AM, gate closes 10:00 PM. Please bring 2 ID proofs for every guest.`
-  3. Once it is approved, set `WHATSAPP_CLOUD_TOKEN`, `WHATSAPP_CLOUD_PHONE_ID` and `WHATSAPP_CLOUD_TEMPLATE=stay_reminder` (Render → service → **Environment**).
-  Meta charges a small fee per utility message in India. If WhatsApp isn't set up but `FAST2SMS_API_KEY` is, the guest gets an SMS instead.
+- **To the owners only** (98224 19165 · 70577 00566) through CallMeBot / Fast2SMS above — for confirmed bookings and for requests still waiting for an answer (marked "Still a REQUEST"). **Nothing is sent to guests.**
 - A reminder is skipped when the booking was made inside its window (booked 4 days ahead → only the 2-day and 24-hour reminders). Cancelled bookings get nothing.
 - What was sent is recorded in the `booking_reminders` table. `/api/cron/reminders` runs a check immediately and shows what went out (protect it with `CRON_SECRET`). `NOTIFY_DRY_RUN=1` logs messages instead of sending them.
 

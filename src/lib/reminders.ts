@@ -1,6 +1,6 @@
 /**
  * Stay reminders — sent automatically 10 days, 5 days, 2 days and 24 hours before check-in,
- * to the owners (98224 19165 · 70577 00566) and to the guest's own WhatsApp.
+ * to the owners only (98224 19165 · 70577 00566). Nothing is sent to the guest.
  *
  * • Runs every 10 minutes from the keep-alive ping (src/instrumentation.ts → /api/health), and
  *   can be triggered by hand at /api/cron/reminders.
@@ -9,9 +9,7 @@
  * • Messages go out only between 8:00 AM and 9:00 PM India time.
  * • A reminder is skipped if the booking was made inside its window (a booking made 4 days
  *   ahead gets the 2-day and 24-hour reminders, not "5 days").
- * • Owners get reminders for confirmed bookings and unanswered requests; guests only once the
- *   booking is confirmed. The owner's message carries a one-tap wa.me link to forward the
- *   reminder to the guest, which works even when no guest channel is configured.
+ * • Reminders cover confirmed bookings and requests still waiting for an answer.
  */
 import "server-only";
 import { and, inArray, lte, gte, sql } from "drizzle-orm";
@@ -20,8 +18,7 @@ import { getDb, schema } from "@/lib/db/client";
 import { bookingsWithRooms } from "@/lib/booking/repository";
 import { addDays, nightsBetween, todayIST } from "@/lib/booking/validation";
 import { fmtLong, roomsLabel } from "@/lib/booking/format";
-import { siteSettings } from "@/content/site";
-import { guestChannelConfigured, notifyGuest, notifyOwners, ownerChannelConfigured } from "@/lib/notify";
+import { notifyOwners, ownerChannelConfigured } from "@/lib/notify";
 
 const B = schema.bookings;
 const R = schema.bookingReminders;
@@ -45,7 +42,7 @@ const istDate = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/
 const whenText = (r: Reminder, daysLeft: number) =>
   r.kind === "24h" ? "tomorrow" : `in ${daysLeft} day${daysLeft === 1 ? "" : "s"}`;
 
-function ownerText(b: Booking, r: Reminder, daysLeft: number, guestText: string, guestSent: string | null) {
+function ownerText(b: Booking, r: Reminder, daysLeft: number) {
   const n = nightsBetween(b.checkIn, b.checkOut);
   return [
     `⏰ Arrival ${whenText(r, daysLeft)} — Chadha Dharamshala`,
@@ -57,33 +54,8 @@ function ownerText(b: Booking, r: Reminder, daysLeft: number, guestText: string,
     `Check-out: ${fmtLong(b.checkOut)} (${n} night${n === 1 ? "" : "s"})`,
     `Guests: ${b.guests} | Room: ${b.assignedRooms.length ? roomsLabel(b.assignedRooms) : `${b.rooms} to assign`}`,
     b.amount > b.advance ? `Balance due: ₹${(b.amount - b.advance).toLocaleString("en-IN")}` : "",
-    guestSent
-      ? `✅ Reminder also sent to the guest (${guestSent}).`
-      : b.status === "confirmed"
-        ? `Send the reminder to the guest: https://wa.me/91${b.mobile}?text=${encodeURIComponent(guestText)}`
-        : "",
   ]
     .filter(Boolean)
-    .join("\n");
-}
-
-function guestText(b: Booking, r: Reminder, daysLeft: number) {
-  const s = siteSettings;
-  return [
-    `🙏 Jai Shree Krishna, ${b.fullName}.`,
-    `Reminder: your stay at ${s.name.en}, Nashik is ${whenText(r, daysLeft)}.`,
-    "",
-    `Booking ref: ${b.id}`,
-    `Check-in: ${fmtLong(b.checkIn)}${s.timings.checkIn ? ` from ${s.timings.checkIn}` : ""}`,
-    `Check-out: ${fmtLong(b.checkOut)} by ${s.timings.checkOut}`,
-    b.assignedRooms.length ? `Room: ${roomsLabel(b.assignedRooms)}` : "",
-    `• The main gate closes at ${s.timings.gateClosing}.`,
-    "• Please bring 2 government ID proofs for every guest.",
-    "",
-    `Address: ${s.contact.address}`,
-    `Phone: ${s.contact.phone}`,
-  ]
-    .filter((l, i, all) => l !== "" || all[i - 1] !== "")
     .join("\n");
 }
 
@@ -95,8 +67,8 @@ export interface ReminderRun {
 
 async function run(now = new Date()): Promise<ReminderRun> {
   const result: ReminderRun = { checked: 0, sent: [] };
-  if (!ownerChannelConfigured() && !guestChannelConfigured()) {
-    return { ...result, skipped: "no notification channel configured (CALLMEBOT_APIKEYS / WHATSAPP_CLOUD_* / FAST2SMS_API_KEY)" };
+  if (!ownerChannelConfigured()) {
+    return { ...result, skipped: "no owner notification channel configured (CALLMEBOT_APIKEYS / FAST2SMS_API_KEY)" };
   }
   const hour = istHour(now);
   if (hour < SEND_FROM_HOUR || hour >= SEND_UNTIL_HOUR) return { ...result, skipped: "outside 8 AM – 9 PM India time" };
@@ -121,21 +93,15 @@ async function run(now = new Date()): Promise<ReminderRun> {
     const daysLeft = nightsBetween(today, b.checkIn);
     const r = REMINDERS.find((x) => daysLeft <= x.days && daysLeft >= x.min);
     if (!r || already.has(`${b.id}:${r.kind}`)) continue;
-    // Booked inside this window → the guest already has fresh details; wait for the next one.
+    // Booked inside this window → the booking is fresh news already; wait for the next one.
     if (istDate(new Date(b.createdAt)) > addDays(b.checkIn, -r.days)) continue;
 
     // Claim it first so overlapping runs never send twice.
     const claimed = await db.insert(R).values({ bookingId: b.id, kind: r.kind }).onConflictDoNothing().returning();
     if (!claimed.length) continue;
 
-    const gText = guestText(b, r, daysLeft);
-    const guestSent =
-      b.status === "confirmed"
-        ? await notifyGuest({ mobile: b.mobile, text: gText, params: [b.fullName, whenText(r, daysLeft), fmtLong(b.checkIn), b.id] })
-        : null;
-    const ownerSent = await notifyOwners(ownerText(b, r, daysLeft, gText, guestSent));
-
-    const channels = [ownerSent ? "owner" : "", guestSent ? `guest:${guestSent}` : ""].filter(Boolean).join(",");
+    const sent = await notifyOwners(ownerText(b, r, daysLeft));
+    const channels = sent ? "owner" : "";
     if (!channels) {
       // Nothing was delivered — release the claim so the next run retries.
       await db.delete(R).where(sql`${R.bookingId} = ${b.id} and ${R.kind} = ${r.kind}`);
