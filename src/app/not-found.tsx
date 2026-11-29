@@ -14,7 +14,7 @@ export default function NotFound() {
           <h1 className="section-title">This page could not be found</h1>
           <p className="lead">The page you are looking for may have moved. Let us guide you back.</p>
           <div className="btn-row" style={{ justifyContent: "center" }}>
-            <Link href="/" className="btn btn-primary">
+            <Link href="/home" className="btn btn-primary">
               Go to Home
             </Link>
             <Link href="/book" className="btn btn-accent">

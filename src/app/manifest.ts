@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Shree Ganeshdas Gopaldas Chadha Dharamshala",
     short_name: "Chadha Dharamshala",
     description: "Peaceful guest accommodation in Nashik with Shree Gopal Krishna Mandir and Shah Stores within the premises.",
-    start_url: "/",
+    start_url: "/book",
     display: "standalone",
     background_color: "#FFFAF2",
     theme_color: "#43271C",

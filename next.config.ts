@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
     deviceSizes: [420, 640, 768, 1024, 1280, 1600, 1920],
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
+  // The site address opens the booking page directly; the full homepage lives at /home.
+  // Temporary (307) so it can be switched back at any time by removing this block.
+  async redirects() {
+    return [{ source: "/", destination: "/book", permanent: false }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

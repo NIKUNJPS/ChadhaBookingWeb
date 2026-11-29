@@ -5,7 +5,7 @@ export interface NavItem {
 }
 
 export const mainNav: NavItem[] = [
-  { href: "/", label: "Home", hi: "मुख्य पृष्ठ" },
+  { href: "/home", label: "Home", hi: "मुख्य पृष्ठ" },
   { href: "/about", label: "About", hi: "परिचय" },
   { href: "/rooms", label: "Rooms", hi: "कमरे" },
   { href: "/mandir", label: "Mandir", hi: "मंदिर" },

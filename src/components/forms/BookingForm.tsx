@@ -256,7 +256,7 @@ export function BookingForm({ roomTypes, checkOutTime, gateClosingTime, whatsapp
           <a className="btn btn-outline" href={telHref(phones[0])}>
             <Icon name="phone" size={18} /> Call {phones[0]}
           </a>
-          <Link className="btn btn-outline" href="/">
+          <Link className="btn btn-outline" href="/home">
             Back to Home
           </Link>
         </div>

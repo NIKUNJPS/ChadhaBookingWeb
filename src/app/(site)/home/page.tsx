@@ -23,7 +23,7 @@ import { BookingCta, FacilitiesGrid, LocationBlock, RoomCard, StoreCategories } 
 import { EventsInvite, NearbyPlaces } from "@/components/devotional/Devotional";
 import { locality } from "@/content/devotional";
 
-export const metadata: Metadata = pageMetadata({ path: "/", image: images.frontFacade });
+export const metadata: Metadata = pageMetadata({ path: "/home", image: images.frontFacade });
 
 export default async function HomePage() {
   const [settings, rooms, mandir, store, facilities, gallery, landmarks, faqs, nearby] = await Promise.all([

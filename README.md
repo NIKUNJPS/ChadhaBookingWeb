@@ -54,6 +54,32 @@ Every booking request and enquiry is sent to the numbers in `siteSettings.contac
 
 Once any key is set, guests see "Your request has been sent to the Dharamshala" on the confirmation screen.
 
+## Stay reminders (10 days · 5 days · 2 days · 24 hours before check-in)
+
+Sent automatically, once each, between 8:00 AM and 9:00 PM India time (`src/lib/reminders.ts`):
+
+- **To the owners** (98224 19165 · 70577 00566) through CallMeBot / Fast2SMS above — for confirmed bookings and for requests still waiting for an answer (marked "Still a REQUEST"). If the guest couldn't be messaged automatically, the owner's message has a one-tap link that opens WhatsApp with the reminder ready to forward to the guest.
+- **To the guest's own WhatsApp** — only once the booking is confirmed. CallMeBot can't message guests, so this uses Meta's official **WhatsApp Cloud API**:
+  1. [developers.facebook.com](https://developers.facebook.com) → create an app → add **WhatsApp** → register the Dharamshala's sending number. Copy the **Phone number ID** and create a **permanent access token** (Business settings → System users).
+  2. WhatsApp Manager → **Message templates** → new **Utility** template, e.g. name `stay_reminder`, language English, body:
+     `🙏 Jai Shree Krishna {{1}}. Reminder: your stay at Chadha Dharamshala, Nashik is {{2}} — check-in {{3}}. Booking ref {{4}}. Check-out 10:00 AM, gate closes 10:00 PM. Please bring 2 ID proofs for every guest.`
+  3. Once it is approved, set `WHATSAPP_CLOUD_TOKEN`, `WHATSAPP_CLOUD_PHONE_ID` and `WHATSAPP_CLOUD_TEMPLATE=stay_reminder` (Render → service → **Environment**).
+  Meta charges a small fee per utility message in India. If WhatsApp isn't set up but `FAST2SMS_API_KEY` is, the guest gets an SMS instead.
+- A reminder is skipped when the booking was made inside its window (booked 4 days ahead → only the 2-day and 24-hour reminders). Cancelled bookings get nothing.
+- What was sent is recorded in the `booking_reminders` table. `/api/cron/reminders` runs a check immediately and shows what went out (protect it with `CRON_SECRET`). `NOTIFY_DRY_RUN=1` logs messages instead of sending them.
+
+## Keep-alive (Render free plan)
+
+Every 10 minutes the server calls its own public address (`/api/health`), so Render sees a visitor and never puts the site to sleep. That same ping runs the reminders. On Render the address is found automatically; elsewhere set `KEEPALIVE_URL`. `KEEPALIVE=off` turns it off.
+
+Backup: `.github/workflows/keep-alive.yml` pings the site from GitHub every 10 minutes, which can also wake it after a Render restart. Set the repository variable `KEEPALIVE_URL` (Settings → Secrets and variables → Actions → Variables) to the site's address if it isn't `https://chadha-dharamshala.onrender.com`. A free uptime monitor (e.g. UptimeRobot, every 5 minutes on `/api/health`) works as well.
+
+An always-on free service uses about 720–744 of Render's 750 free hours a month, so keep only this one free service in the Render workspace.
+
+## Site address opens the booking page
+
+`/` redirects to **`/book`** (see `redirects()` in `next.config.ts`), so the site link takes guests straight to booking. The full homepage is at **`/home`** and the "Home" menu link and logo point there. To make `/` the homepage again, remove the redirect and move `src/app/(site)/home/page.tsx` back to `src/app/(site)/page.tsx`.
+
 ## Admin
 
 `/admin` is **open — no username, password or key**, at the owner's request. It is kept out of search engines (`X-Robots-Tag: noindex`, a noindex meta tag, `Disallow: /admin` in robots.txt), but anyone who types the address can see and change bookings, including guests' phone and ID numbers. To protect it again, restore the private-link access from git history (commit "Open the admin with a private link"). It has its own phone-friendly layout (no public header/footer).
@@ -116,7 +142,7 @@ The embedded database can only be opened by one process, so stop `npm run dev` b
 
 What "free" means here:
 
-- **The site sleeps** after 15 minutes without visitors; the next visitor waits about a minute while it wakes. Bookings are never lost — they are in Neon. (An uptime pinger can keep it awake, but that uses up Render's 750 free hours a month for the whole workspace — one always-on service fits.)
+- **Sleeping:** Render sleeps free sites after 15 minutes without visitors; this app pings itself every 10 minutes so it stays awake (see **Keep-alive** above). Bookings are never lost — they are in Neon.
 - **Neon free plan:** 0.5 GB of storage (years of bookings for 12 rooms) and the database pauses when idle, adding a fraction of a second to the first request. Neon keeps a short history for point-in-time restore; for your own copy, export CSV from `/admin/bookings` regularly.
 - To upgrade later, change `plan: free` in `render.yaml` to a paid plan (e.g. `0.5c-512mb`) so the site never sleeps; the database can stay on Neon.
 - If a build fails with `Can't resolve '@vercel/turbopack-next/internal/font/google/font'` (an intermittent Next.js Turbopack bug), redeploy, or change the build command to `npm ci && npm run build:webpack`.

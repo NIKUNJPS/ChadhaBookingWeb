@@ -15,6 +15,13 @@
       "when": 1793645110588,
       "tag": "0001_seed_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795934546570,
+      "tag": "0002_booking_reminders",
+      "breakpoints": true
     }
   ]
 }

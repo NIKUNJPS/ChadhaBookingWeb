@@ -92,7 +92,7 @@ export function Header({ nameEn, nameHi, phoneHref, announcement, checkOut, gate
     };
   }, [open, close]);
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => (href === "/home" ? pathname === "/home" : pathname.startsWith(href));
   const showAnn = !!announcement && !annDismissed;
   const transparent = overHero && !scrolled && !open;
 
@@ -130,7 +130,7 @@ export function Header({ nameEn, nameHi, phoneHref, announcement, checkOut, gate
 
         <header className="site-header">
           <div className="container header-inner">
-            <Link href="/" className="brand" aria-label={`${nameEn} — Home`}>
+            <Link href="/home" className="brand" aria-label={`${nameEn} — Home`}>
               <span className="brand-mark">
                 <Emblem size={34} />
               </span>

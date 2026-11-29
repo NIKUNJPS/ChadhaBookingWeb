@@ -167,3 +167,22 @@ export const messages = pgTable("messages", {
   message: text("message").notNull(),
   createdAt: createdAt(),
 });
+
+/**
+ * Stay reminders already sent (10 days, 5 days, 2 days and 24 hours before check-in).
+ * One row per booking and reminder, so each reminder goes out once even after restarts.
+ */
+export const bookingReminders = pgTable(
+  "booking_reminders",
+  {
+    bookingId: text("booking_id")
+      .notNull()
+      .references(() => bookings.id, { onDelete: "cascade" }),
+    /** "10d" | "5d" | "2d" | "24h" */
+    kind: text("kind").notNull(),
+    /** Channels that accepted the message, e.g. "owner:callmebot,guest:whatsapp-cloud". */
+    channels: text("channels").notNull().default(""),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.bookingId, t.kind] })],
+);

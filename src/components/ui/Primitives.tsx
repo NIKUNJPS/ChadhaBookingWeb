@@ -93,7 +93,7 @@ export function Breadcrumbs({ items }: { items: { name: string; path: string }[]
       <nav aria-label="Breadcrumb" className="breadcrumbs">
         <ol>
           <li>
-            <Link href="/">Home</Link>
+            <Link href="/home">Home</Link>
           </li>
           {items.map((it, i) => (
             <li key={it.path}>

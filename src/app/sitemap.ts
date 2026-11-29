@@ -5,9 +5,9 @@ import { absoluteUrl } from "@/lib/site-url";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const rooms = await getRoomTypes();
   const pages: [string, number][] = [
-    ["/", 1],
+    ["/book", 1],
+    ["/home", 0.9],
     ["/rooms", 0.9],
-    ["/book", 0.9],
     ["/mandir", 0.9],
     ["/religious-events", 0.8],
     ["/about", 0.8],
