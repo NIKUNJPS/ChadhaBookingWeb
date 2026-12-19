@@ -3,8 +3,8 @@
  *
  * Keep-alive: Render's free plan puts the site to sleep after 15 minutes without visitors.
  * Every 10 minutes the server calls its own PUBLIC address (/api/health), which goes through
- * Render like a real visitor, so the site never falls asleep. The same ping runs the stay
- * reminders (src/lib/reminders.ts).
+ * Render like a real visitor, so the site never falls asleep. The ping itself does not touch
+ * the database; about once an hour it also starts the stay reminders (src/lib/reminders.ts).
  *
  * The address is RENDER_EXTERNAL_URL (set by Render automatically) or KEEPALIVE_URL.
  * Set KEEPALIVE=off to disable. Off in `npm run dev` unless KEEPALIVE_URL is set.

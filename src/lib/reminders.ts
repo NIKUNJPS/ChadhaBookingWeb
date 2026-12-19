@@ -2,8 +2,9 @@
  * Stay reminders — sent automatically 10 days, 5 days, 2 days and 24 hours before check-in,
  * to the owners only (98224 19165 · 70577 00566). Nothing is sent to the guest.
  *
- * • Runs every 10 minutes from the keep-alive ping (src/instrumentation.ts → /api/health), and
- *   can be triggered by hand at /api/cron/reminders.
+ * • Checked about once an hour from the keep-alive ping (src/instrumentation.ts → /api/health),
+ *   and can be triggered by hand at /api/cron/reminders. Not more often: every check wakes the
+ *   Neon database, and its free plan has a monthly limit on awake time.
  * • Each reminder is recorded in `booking_reminders`, so it goes out once even if the server
  *   restarts or two pings overlap.
  * • Messages go out only between 8:00 AM and 9:00 PM India time.
@@ -130,8 +131,13 @@ export function runReminders(): Promise<ReminderRun> {
   return g.__remindersRunning;
 }
 
-/** Same as runReminders, but at most once every `minMs` (default 5 minutes). Fire-and-forget. */
-export function runRemindersThrottled(minMs = 5 * 60_000): void {
+/**
+ * Same as runReminders, but at most once every `minMs` (default 1 hour). Fire-and-forget.
+ * The first check waits until the server has been up for a few minutes, so a restart loop
+ * doesn't wake the database again and again.
+ */
+export function runRemindersThrottled(minMs = 60 * 60_000): void {
   if (g.__remindersRunning || (g.__remindersLastRun && Date.now() - g.__remindersLastRun < minMs)) return;
+  if (!g.__remindersLastRun && process.uptime() < 3 * 60) return;
   void runReminders();
 }

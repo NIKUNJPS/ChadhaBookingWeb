@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/cron/reminders — runs the stay-reminder check now and reports what was sent.
- * Reminders already run automatically every 10 minutes; this is for testing or an external
+ * Reminders already run automatically about once an hour; this is for testing or an external
  * cron. If CRON_SECRET is set, call it as /api/cron/reminders?key=<CRON_SECRET>.
  */
 export async function GET(req: Request) {

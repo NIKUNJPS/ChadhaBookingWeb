@@ -64,7 +64,7 @@ Sent automatically, once each, between 8:00 AM and 9:00 PM India time (`src/lib/
 
 ## Keep-alive (Render free plan)
 
-Every 10 minutes the server calls its own public address (`/api/health`), so Render sees a visitor and never puts the site to sleep. That same ping runs the reminders. On Render the address is found automatically; elsewhere set `KEEPALIVE_URL`. `KEEPALIVE=off` turns it off.
+Every 10 minutes the server calls its own public address (`/api/health`), so Render sees a visitor and never puts the site to sleep. The ping does not query the database (so a Neon database can sleep and stay inside its free monthly compute hours); about once an hour, between 8 AM and 9 PM India time, it also runs the reminder check. On Render the address is found automatically; elsewhere set `KEEPALIVE_URL`. `KEEPALIVE=off` turns it off.
 
 Backup: `.github/workflows/keep-alive.yml` pings the site from GitHub every 10 minutes, which can also wake it after a Render restart. Set the repository variable `KEEPALIVE_URL` (Settings → Secrets and variables → Actions → Variables) to the site's address if it isn't `https://chadha-dharamshala.onrender.com`. A free uptime monitor (e.g. UptimeRobot, every 5 minutes on `/api/health`) works as well.
 
@@ -131,7 +131,7 @@ The embedded database can only be opened by one process, so stop `npm run dev` b
 3. **Render:** dashboard → **New → Blueprint** → connect GitHub and pick the repository. Every item it lists should say *Free*; if Render asks for a card, the Blueprint isn't the free one — cancel and check `render.yaml`.
 4. Render asks for the secret values: paste the Neon string as **`DATABASE_URL`** and leave the notification keys empty (they can be added later under the service → **Environment**).
 5. Click **Apply**. Render builds the site and starts it with `npm run db:migrate && npm run start`, so the tables and the 12 rooms are created on the first start (migrations are skipped when already applied). Every push to `main` redeploys.
-6. Open `https://<service>.onrender.com/admin`. `/api/health` returns `{"ok":true}` when the site reaches the database.
+6. Open `https://<service>.onrender.com/admin`. `/api/health` returns `{"ok":true}` when the web server is up; `/api/health?db=1` also checks the database.
 7. Custom domain (free): service → **Settings → Custom Domains** → add `www.ggctrust.in` and follow the DNS steps. If the domain changes, update `NEXT_PUBLIC_SITE_URL` and redeploy.
 
 What "free" means here:

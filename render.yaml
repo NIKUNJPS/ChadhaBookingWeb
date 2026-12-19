@@ -16,6 +16,9 @@
 # using RENDER_EXTERNAL_URL, which Render sets automatically), backed up by the GitHub Action in
 # .github/workflows/keep-alive.yml. Render may still restart it at any time. Bookings are safe —
 # they live in Neon, not on Render.
+# Neon's free plan allows a limited number of compute hours a month; when they run out the
+# database stops answering until the next month (data is kept) and this service cannot start.
+# The health check and keep-alive pings therefore never query the database.
 # Spec: https://render.com/docs/blueprint-spec
 
 services:

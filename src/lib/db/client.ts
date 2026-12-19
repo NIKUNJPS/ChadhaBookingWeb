@@ -44,12 +44,18 @@ async function connect(): Promise<Db> {
       import("ws"),
     ]);
     neonConfig.webSocketConstructor = ws; // Node 20 has no global WebSocket
-    return drizzle({ client: new Pool({ connectionString: url }), schema });
+    const pool = new Pool({ connectionString: url });
+    pool.on("error", (err: Error) => console.error("[db] idle connection error", err.message));
+    return drizzle({ client: pool, schema });
   }
   if (url) {
     const [{ Pool }, { drizzle }] = await Promise.all([import("pg"), import("drizzle-orm/node-postgres")]);
     // A small pool is plenty for one web instance; the smallest Render Postgres allows 100 connections.
-    return drizzle({ client: new Pool({ connectionString: url, max: 5 }), schema });
+    // Idle connections are closed after 10 seconds so a Neon database can go back to sleep.
+    const pool = new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 10_000 });
+    // Without a listener, a connection dropped by the database would crash the whole server.
+    pool.on("error", (err) => console.error("[db] idle connection error", err.message));
+    return drizzle({ client: pool, schema });
   }
 
   if (process.env.NODE_ENV === "production" && !process.env.ALLOW_LOCAL_DB) {
