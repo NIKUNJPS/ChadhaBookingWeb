@@ -37,7 +37,7 @@ export default async function BookingPage({
   if (!b) notFound();
 
   const n = nights(b);
-  const canMessage = b.assignedRooms.length > 0 && (b.status === "confirmed" || b.status === "checked-in");
+  const canMessage = Boolean(b.mobile) && b.assignedRooms.length > 0 && (b.status === "confirmed" || b.status === "checked-in");
   const wa = whatsappConfirmationUrl(b, {
     name: settings.name.en,
     address: settings.contact.address,
@@ -104,7 +104,7 @@ export default async function BookingPage({
               <dd>{roomsLabel(b.assignedRooms)}</dd>
               <dt>Guests</dt>
               <dd>
-                {b.guests}
+                {b.guests || "Not recorded"}
                 {b.source === "website" ? ` (asked for ${plural(b.rooms, "room")})` : ""}
               </dd>
             </dl>
@@ -117,7 +117,7 @@ export default async function BookingPage({
               <dd>{b.fullName}</dd>
               <dt>Mobile</dt>
               <dd>
-                <a href={`tel:+91${b.mobile}`}>+91 {b.mobile}</a>
+                {b.mobile ? <a href={`tel:+91${b.mobile}`}>+91 {b.mobile}</a> : "Not recorded"}
               </dd>
               {b.altMobile ? (
                 <>

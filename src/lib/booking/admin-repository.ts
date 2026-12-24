@@ -16,6 +16,7 @@ import {
 import { getDb, schema, type Db, type Tx } from "@/lib/db/client";
 import type { AdminBookingInput } from "./admin-validation";
 import type { BookingFilters } from "./filters";
+import { addDays } from "./validation";
 import {
   assertRoomsFree,
   BookingConflictError,
@@ -252,6 +253,60 @@ export class PgAdminRepository {
       await writeAudit(tx, { entity: "booking", entityId: id, action: "status", actor, before: { status: before.status }, after: { status } });
       return (await bookingsWithRooms(tx, [row!]))[0]!;
     });
+  }
+
+  /**
+   * Calendar "Offline" tick: books a whole room for the night of `date` without guest details
+   * (they can be added later with Edit). Ticking again after unticking reuses the same record.
+   */
+  async bookOffline(roomId: number, date: string, actor: string): Promise<void> {
+    const db = await this.db();
+    const checkOut = addDays(date, 1);
+    await db.transaction(async (tx) => {
+      const rooms = [{ roomId, bed: 0 }];
+      await assertRoomsFree(tx, { checkIn: date, checkOut, rooms });
+      const [old] = await tx
+        .select({ id: B.id })
+        .from(B)
+        .innerJoin(BR, eq(BR.bookingId, B.id))
+        .where(
+          and(eq(B.source, "offline"), eq(B.status, "cancelled"), eq(B.mobile, ""), eq(B.checkIn, date), eq(B.checkOut, checkOut), eq(BR.roomId, roomId)),
+        )
+        .limit(1);
+      if (old) {
+        await tx.update(B).set({ status: "confirmed", updatedAt: new Date() }).where(eq(B.id, old.id));
+        await writeAudit(tx, { entity: "booking", entityId: old.id, action: "status", actor, before: { status: "cancelled" }, after: { status: "confirmed" } });
+        return;
+      }
+      let row: BookingRow | undefined;
+      for (let attempt = 0; attempt < 5 && !row; attempt++) {
+        [row] = await tx
+          .insert(B)
+          .values({
+            id: generateBookingReference(),
+            status: "confirmed",
+            source: "offline",
+            fullName: "Offline booking",
+            mobile: "",
+            guests: 0, // not known yet
+            checkIn: date,
+            checkOut,
+            acknowledgedTimings: true,
+          })
+          .onConflictDoNothing()
+          .returning();
+      }
+      if (!row) throw new Error("Could not allocate a unique booking reference.");
+      await tx.insert(BR).values(rooms.map((r) => ({ ...r, bookingId: row.id })));
+      await writeAudit(tx, { entity: "booking", entityId: row.id, action: "create", actor, after: snapshot(row, await this.numbered(tx, rooms)) });
+    });
+  }
+
+  /** Unticking "Offline": frees the room. The record is kept as Cancelled. */
+  async cancelOffline(id: string, actor: string): Promise<void> {
+    const booking = await this.getBooking(id);
+    if (!booking || booking.source !== "offline") throw new BookingConflictError("This offline booking no longer exists.");
+    await this.setStatus(id, "cancelled", actor);
   }
 
   /** Assign rooms to a web request and confirm it in one step (inbox). */

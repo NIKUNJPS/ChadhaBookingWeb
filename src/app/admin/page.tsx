@@ -5,7 +5,7 @@ import { admin, messages } from "@/lib/booking/store";
 import { getSiteSettings } from "@/lib/cms";
 import { addDays, todayIST } from "@/lib/booking/validation";
 import { balance, fmtDay, fmtLong, inr, plural, roomsLabel } from "@/lib/booking/format";
-import { roomNight, summarizeNight } from "@/lib/booking/occupancy";
+import { isOfflineMark, roomNight, summarizeNight } from "@/lib/booking/occupancy";
 import { StatusBadge } from "@/components/admin/Status";
 
 // The layout's "%s · Admin" template only applies to child segments, so this page sets it in full.
@@ -46,18 +46,19 @@ export default async function DashboardPage() {
     getSiteSettings(),
   ]);
 
-  const arrivals = near.filter((b) => b.checkIn === today && ["requested", "confirmed", "checked-in"].includes(b.status));
+  const guests = near.filter((b) => !isOfflineMark(b));
+  const arrivals = guests.filter((b) => b.checkIn === today && ["requested", "confirmed", "checked-in"].includes(b.status));
   const arrived = arrivals.filter((b) => b.status === "checked-in").length;
-  const departures = near.filter((b) => b.checkOut === today && ["confirmed", "checked-in", "checked-out"].includes(b.status));
+  const departures = guests.filter((b) => b.checkOut === today && ["confirmed", "checked-in", "checked-out"].includes(b.status));
   const toCheckOut = departures.filter((b) => b.status !== "checked-out").length;
   const inHouse = active.filter((b) => b.status === "checked-in" && b.checkIn <= today);
   const inHouseRooms = new Set(inHouse.flatMap((b) => b.assignedRooms.map((r) => r.roomId))).size;
   const tonight = summarizeNight(today, near, blocks, rooms);
   const freeTonight = rooms.filter((r) => roomNight(r, today, tonight.staying, blocks).kind === "free");
-  const tomorrowArrivals = near.filter((b) => b.checkIn === tomorrow && ["requested", "confirmed"].includes(b.status));
+  const tomorrowArrivals = guests.filter((b) => b.checkIn === tomorrow && ["requested", "confirmed"].includes(b.status));
 
   const overdue = active.filter((b) => b.status === "checked-in" && b.checkOut < today);
-  const missed = active.filter((b) => b.status === "confirmed" && b.checkIn < today);
+  const missed = active.filter((b) => b.status === "confirmed" && b.checkIn < today && !isOfflineMark(b));
   const staleRequests = requests.filter((b) => b.checkIn < today);
   const attention = overdue.length + missed.length + staleRequests.length;
   const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();

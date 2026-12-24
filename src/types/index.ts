@@ -130,7 +130,7 @@ export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 /** Statuses that hold a room for their dates (used by the double-booking check). */
 export const ACTIVE_BOOKING_STATUSES = ["requested", "confirmed", "checked-in"] as const satisfies readonly BookingStatus[];
 
-export const BOOKING_SOURCES = ["website", "phone", "walk-in"] as const;
+export const BOOKING_SOURCES = ["website", "phone", "walk-in", "offline"] as const;
 export type BookingSource = (typeof BOOKING_SOURCES)[number];
 
 /** A room (or one bunk bed in it) to assign. bed 0 = the whole room, 1..n = one bunk bed. */

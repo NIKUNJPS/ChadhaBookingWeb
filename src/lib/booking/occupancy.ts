@@ -13,6 +13,12 @@ export const isOccupying = (s: BookingStatus) => (OCCUPYING_STATUSES as readonly
 export const covers = (b: Pick<Booking, "checkIn" | "checkOut">, date: string) => b.checkIn <= date && date < b.checkOut;
 export const blockCovers = (b: Pick<RoomBlock, "startDate" | "endDate">, date: string) => b.startDate <= date && date < b.endDate;
 
+/**
+ * A room ticked "Offline" on the calendar with no guest details added yet. It holds the room like
+ * any booking, but is left out of arrival/departure lists and reminders: there's nobody to list.
+ */
+export const isOfflineMark = (b: Pick<Booking, "source" | "mobile">) => b.source === "offline" && !b.mobile;
+
 /** Every date in [from, to). */
 export function dateRange(from: string, to: string): string[] {
   const out: string[] = [];
@@ -81,8 +87,8 @@ export function summarizeNight(date: string, bookings: Booking[], blocks: RoomBl
     blocked: blockedIds.size,
     free: active.length - occupiedIds.size - blockedIds.size,
     staying,
-    arrivals: live.filter((b) => b.checkIn === date),
-    departures: live.filter((b) => b.checkOut === date),
+    arrivals: live.filter((b) => b.checkIn === date && !isOfflineMark(b)),
+    departures: live.filter((b) => b.checkOut === date && !isOfflineMark(b)),
   };
 }
 

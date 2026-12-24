@@ -17,6 +17,7 @@ import { and, inArray, lte, gte, sql } from "drizzle-orm";
 import type { Booking } from "@/types";
 import { getDb, schema } from "@/lib/db/client";
 import { bookingsWithRooms } from "@/lib/booking/repository";
+import { isOfflineMark } from "@/lib/booking/occupancy";
 import { addDays, nightsBetween, todayIST } from "@/lib/booking/validation";
 import { fmtLong, roomsLabel } from "@/lib/booking/format";
 import { notifyOwners, ownerChannelConfigured } from "@/lib/notify";
@@ -82,7 +83,8 @@ async function run(now = new Date()): Promise<ReminderRun> {
     .where(and(inArray(B.status, ["requested", "confirmed"]), gte(B.checkIn, addDays(today, 1)), lte(B.checkIn, addDays(today, 10))));
   if (!rows.length) return result;
 
-  const upcoming = await bookingsWithRooms(db, rows);
+  const upcoming = (await bookingsWithRooms(db, rows)).filter((b) => !isOfflineMark(b));
+  if (!upcoming.length) return result;
   const done = await db
     .select({ bookingId: R.bookingId, kind: R.kind })
     .from(R)

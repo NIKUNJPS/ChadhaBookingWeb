@@ -5,6 +5,7 @@ import { admin } from "@/lib/booking/store";
 import { getSiteSettings } from "@/lib/cms";
 import { addDays, todayIST } from "@/lib/booking/validation";
 import { balance, fmtLong, inr, maskId, nights, roomsLabel } from "@/lib/booking/format";
+import { isOfflineMark } from "@/lib/booking/occupancy";
 import { StatusBadge } from "@/components/admin/Status";
 import { PrintButton } from "@/components/admin/Buttons";
 
@@ -76,8 +77,8 @@ export default async function ArrivalsPage({ searchParams }: { searchParams: Pro
     admin.bookingsBetween(addDays(date, -1), date, { status: ["confirmed", "checked-in", "checked-out"] }),
     getSiteSettings(),
   ]);
-  const active = arrivals.filter((b) => b.status !== "no-show");
-  const departures = around.filter((b) => b.checkOut === date);
+  const active = arrivals.filter((b) => b.status !== "no-show" && !isOfflineMark(b));
+  const departures = around.filter((b) => b.checkOut === date && !isOfflineMark(b));
 
   return (
     <>

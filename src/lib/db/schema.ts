@@ -56,7 +56,7 @@ export const bookings = pgTable(
     id: text("id").primaryKey(),
     /** requested | confirmed | checked-in | checked-out | cancelled | no-show */
     status: text("status").notNull().default("requested"),
-    /** website | phone | walk-in */
+    /** website | phone | walk-in | offline (ticked on the calendar) */
     source: text("source").notNull().default("website"),
 
     fullName: text("full_name").notNull(),
@@ -96,7 +96,7 @@ export const bookings = pgTable(
       "bookings_status_check",
       sql`${t.status} in ('requested', 'confirmed', 'checked-in', 'checked-out', 'cancelled', 'no-show')`,
     ),
-    check("bookings_source_check", sql`${t.source} in ('website', 'phone', 'walk-in')`),
+    check("bookings_source_check", sql`${t.source} in ('website', 'phone', 'walk-in', 'offline')`),
     check("bookings_money_check", sql`${t.amount} >= 0 and ${t.advance} >= 0`),
     index("bookings_check_in_idx").on(t.checkIn),
     index("bookings_check_out_idx").on(t.checkOut),

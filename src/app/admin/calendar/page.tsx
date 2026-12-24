@@ -4,7 +4,7 @@ import type { Booking, Room, RoomBlock } from "@/types";
 import { admin } from "@/lib/booking/store";
 import { getSiteSettings } from "@/lib/cms";
 import { addDays, todayIST } from "@/lib/booking/validation";
-import { fmtDay, fmtLong, plural, roomsLabel, STATUS_LABELS } from "@/lib/booking/format";
+import { fmtDay, fmtLong, nights as nightsOf, plural, roomsLabel, SOURCE_LABELS, STATUS_LABELS } from "@/lib/booking/format";
 import {
   isMonth,
   monthGrid,
@@ -17,6 +17,7 @@ import {
 } from "@/lib/booking/occupancy";
 import { StatusLegend } from "@/components/admin/Status";
 import { CalendarKeys } from "@/components/admin/CalendarKeys";
+import { OfflineToggle } from "@/components/admin/OfflineToggle";
 
 export const metadata: Metadata = { title: "Calendar" };
 
@@ -114,10 +115,15 @@ function DayPanel({
         </>
       ) : null}
 
-      <h3 className="cal-day-h">Rooms tonight</h3>
+      <h3 className="cal-day-h">{d === today ? "Rooms tonight" : "Rooms this night"}</h3>
+      <p className="field-hint" style={{ marginBottom: 6 }}>
+        Room given to a guest directly? Tick <strong>Offline</strong> and it is booked for this night.
+      </p>
       <ul className="cal-rooms">
         {rooms.map((room) => {
           const rn = roomNight(room, d, night.staying, blocks);
+          const offline = rn.kind === "booked" ? rn.bookings.find((x) => x.booking.source === "offline")?.booking : undefined;
+          const keepAsking = offline && (offline.mobile || nightsOf(offline) > 1 || offline.assignedRooms.length > 1);
           return (
             <li key={room.id} className={`cal-room is-${rn.kind}`}>
               <span className="cal-room-num">{room.number}</span>
@@ -128,7 +134,10 @@ function DayPanel({
                       <span className={`adm-dot st-${booking.status}`} aria-hidden="true" />
                       <Link href={`/admin/bookings/${booking.id}`}>{booking.fullName}</Link>
                       {beds.some((b) => b > 0) ? <small> · bed {beds.join(", ")}</small> : null}
-                      <small> · until {fmtDay(booking.checkOut)}</small>
+                      <small>
+                        {" "}
+                        {booking.source === "offline" ? "" : `· ${SOURCE_LABELS[booking.source]} `}· until {fmtDay(booking.checkOut)}
+                      </small>
                     </span>
                   ))}
                 </span>
@@ -141,6 +150,20 @@ function DayPanel({
               ) : (
                 <Link href={`/admin/bookings/new?room=${room.number}&checkIn=${d}&checkOut=${addDays(d, 1)}`}>Free — book</Link>
               )}
+              {rn.kind === "free" || offline ? (
+                <OfflineToggle
+                  key={`${room.id}-${d}`}
+                  roomId={room.id}
+                  roomNumber={room.number}
+                  date={d}
+                  bookingId={offline?.id}
+                  confirmText={
+                    keepAsking
+                      ? `Cancel the whole offline booking of ${offline.fullName} (room ${roomsLabel(offline.assignedRooms)}, ${fmtDay(offline.checkIn)} – ${fmtDay(offline.checkOut)})?`
+                      : undefined
+                  }
+                />
+              ) : null}
             </li>
           );
         })}

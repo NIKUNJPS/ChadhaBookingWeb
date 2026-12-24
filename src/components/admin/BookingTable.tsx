@@ -49,7 +49,7 @@ export function BookingTable({ bookings, empty = "No bookings.", sort }: { booki
               </td>
               <td data-label="Guest">
                 {b.fullName}
-                <small>+91 {b.mobile}</small>
+                {b.mobile ? <small>+91 {b.mobile}</small> : null}
               </td>
               <td data-label="Stay">
                 {fmtDay(b.checkIn)} → {fmtDay(b.checkOut)}
@@ -58,7 +58,7 @@ export function BookingTable({ bookings, empty = "No bookings.", sort }: { booki
                 </small>
               </td>
               <td data-label="Room">{roomsLabel(b.assignedRooms)}</td>
-              <td data-label="Guests">{b.guests}</td>
+              <td data-label="Guests">{b.guests || "—"}</td>
               <td data-label="ID">{maskId(b.idProofNumber)}</td>
               <td data-label="Balance">{b.amount ? inr(balance(b)) : "—"}</td>
               <td data-label="Status">

@@ -18,6 +18,7 @@ export const SOURCE_LABELS: Record<BookingSource, string> = {
   website: "Website",
   phone: "Phone",
   "walk-in": "Walk-in",
+  offline: "Offline",
 };
 
 export const PAYMENT_MODES = [

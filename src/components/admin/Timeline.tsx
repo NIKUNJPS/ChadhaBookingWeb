@@ -323,7 +323,7 @@ export function Timeline({
                           busy === it.b.id ? "is-busy" : "",
                         ].join(" ")}
                         style={{ left: pct(it.l), width: pct(it.r - it.l), top: it.lane * LANE + 4 }}
-                        title={`${it.b.fullName} · ${it.b.guests} guests · ${fmtDay(it.b.checkIn)} → ${fmtDay(it.b.checkOut)} · ${STATUS_LABELS[it.b.status]}`}
+                        title={`${it.b.fullName}${it.b.guests ? ` · ${it.b.guests} guests` : ""} · ${fmtDay(it.b.checkIn)} → ${fmtDay(it.b.checkOut)} · ${STATUS_LABELS[it.b.status]}`}
                         aria-label={`${it.b.fullName}, ${room ? `room ${room.number}` : "no room"}${it.beds.some((x) => x > 0) ? ` bed ${it.beds.join(", ")}` : ""}, ${fmtDay(it.b.checkIn)} to ${fmtDay(it.b.checkOut)}, ${STATUS_LABELS[it.b.status]}`}
                         aria-describedby={DRAGGABLE.includes(it.b.status) ? "tl-help" : undefined}
                         draggable={false}
@@ -341,7 +341,8 @@ export function Timeline({
                       >
                         <span className="tl-name">{it.b.fullName}</span>
                         <span className="tl-meta">
-                          {it.beds.some((x) => x > 0) ? ` · bed ${it.beds.join(",")}` : ""} · {it.b.guests}
+                          {it.beds.some((x) => x > 0) ? ` · bed ${it.beds.join(",")}` : ""}
+                          {it.b.guests ? ` · ${it.b.guests}` : ""}
                         </span>
                       </Link>
                     ),

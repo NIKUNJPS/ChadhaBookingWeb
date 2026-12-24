@@ -814,9 +814,9 @@
 }
 .cal-room {
   display: grid;
-  grid-template-columns: 38px 1fr;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
   gap: 8px;
-  align-items: baseline;
+  align-items: center;
   padding: 6px 0;
   border-bottom: 1px dashed var(--line);
 }
@@ -835,6 +835,33 @@
 }
 .cal-room-bk {
   display: block;
+}
+.cal-offline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 170px;
+}
+.cal-offline label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 4px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.cal-offline input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--st-confirmed);
+  cursor: pointer;
+}
+.cal-offline .field-error {
+  font-size: 12.5px;
+  text-align: right;
 }
 .cal-room a,
 .cal-list a {

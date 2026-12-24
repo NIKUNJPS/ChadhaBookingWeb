@@ -72,7 +72,7 @@ export function yearReport(year: number, bookings: Booking[], blocks: RoomBlock[
   const roomNights = sum("roomNights");
   const available = sum("available");
 
-  const sources: Record<BookingSource, number> = { website: 0, phone: 0, "walk-in": 0 };
+  const sources: Record<BookingSource, number> = { website: 0, phone: 0, "walk-in": 0, offline: 0 };
   for (const b of stays) if (b.checkIn.startsWith(String(year))) sources[b.source] += 1;
 
   return {
